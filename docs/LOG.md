@@ -239,3 +239,65 @@ salvestatud SSH-ühendusena („Dev90“), seega saab seal käivitada eraldi Cla
 * Kui SUPER-is on tühi, on tühi õige. RASV=9 tähendas vanasti „tühi“; samuti TIIB=0 ja KAAL=0.0 → tühi.
 * Tühjad väärtused ei ole konfliktid (täidetud väärtus võidab tühja).
 * Topeltread, mille kõik väljad on identsed → üks kirje, teine ignoreeritakse (logitakse loendina).
+
+## 12. 1991 — pilootaasta (2026-12-07)
+
+### 12.1 Allikad
+| Allikas | Fail | Kirjeid | Märkus |
+|---|---|---|---|
+| X | X91.DBF | 3 341 (5 „puudub“ välja) | kõik liigid, x-seeria (7-kohalised 135…/14…) |
+| ACRO | ACRO91.DBF | 2 178 | *Acrocephalus* + taaspüügid TP1–TP5; ainus rästas-roolinnu (ACRARU, 40xxx/436xx) allikas |
+| OCR | `ocrid/1991/Vaibla1991_1.xlsx` (FineReader, 2020) | 3 341 parsitud rida | trükitud aruanne (27.03.1992); sisaldab ka **mitte-x seeriaid** (p, h, u, k) |
+| TERJE | „1991 terje“ (põhi / Suured rõngad / Taaspüügid) | ~3 877 | **veel kaasamata** — vajab CSV-eksporti (vt 12.6) |
+
+OCR-i kaaskiri (lk 1) annab koodide tähenduse: *„Vanuse kohal P tähendab pull.-i, J – 1a, A – 1a+ ja V – 2a+. Sugu E – emane, I – isane. … tühi lahter vanuse kohal tähendab siis LV.“*
+Aruanne on rõnganumbrite järjekorras, eraldi x, p, h, u ja k seeriad + liigiline kokkuvõte.
+→ `ref/age_codes.csv`: V → 6 (2a+) lisatud; `ref/sex_codes.csv`: E → F, I → M.
+
+### 12.2 Töövoog (`scripts/10_build_year.py 1991`)
+1. DBF-id: puuduva väärtuse koodid → tühi (TIIB 0, KAAL 0.0, RASV 9); TP1–TP6 → taaspüügi kirjed.
+2. OCR: rõnganumbri puhastus (O→0, l/I/j→1, B→8 …), 8-kohalise numbri alguse prügimärgi eemaldus,
+   jada-põhine parandus (eelmine+1, kui sama pikkus ja Levenshtein ≤2); liigikoodi puhastus + lähim teadaolev kood (lev ≤2).
+3. OCR-rõngas, mida DBF-ides pole → otsitakse sama liigi + kuupäevaga DBF-rõngas (unikaalselt lähim, lev ≤2), siis sama liigi lev = 1.
+4. Liigikoodid vanast uueks (`ref/species_old_to_new.csv`; lisandus SAXRUB→SAXTRA, TRIHYP→ACTHYP).
+5. Ühendamine rõnga kaupa; väljad: täidetud võidab tühja; ainult OCR erineb → `ocr_misread` (DBF valitakse);
+   enamus → `auto_majority`; muidu `needs_review` (prioriteet X > ACRO > TERJE > OCR).
+6. Väljund impordimalli veergudes; vanus tühi → 2, sugu tühi → U; asukoht Vaibla 58.40420, 26.07517 (Terje lehtedelt).
+
+### 12.3 Tulemus
+* **3 478 lindu** (Koond 3 500, −22), **898 taaspüüki**.
+* Allikate kombinatsioonid: X+ACRO+OCR 2 082 · X+OCR 1 117 · X 106 · X+ACRO 29 · ACRO+OCR 65 · ACRO 2 · OCR 77.
+* Ainult OCR-is olevad 77 hulgas **päris linnud, mida DBF-ides pole**: 40182–40200 (jäälind, punaselg-õgija, piiritaja, vihitaja),
+  216945–216950, 221101–221119 (rästad, kuldnokapojad, tikutaja), 473406 (raudkull), 27303 (sinikael-part), 43644 (jäälind).
+  Need klapivad Koondiga (nt LANCOL 11 = 11, ALCATT 4 = 4).
+* Koondiga võrreldes **puudu**: STUVUL −11, TURMER −10, TURILI −7, ERIRUB −6, TURPHI −5, TURPIL −4, GALGAL −2 jt
+  (OCR ei lugenud mitte-x seeriate lehti täielikult; X91-s neid pole) → oodatavalt Terje lehtedes.
+* **Üle** (kahtlased OCR-paarid): CYACAE +14, PHYLUS +12 → `vaibla_1991_kontrolli_paarid.csv` (45 rida).
+  Nt OCR 1495161–74 (sinitihane, 1.–6.08) vs X91 1495241–54 (25.–27.08) — kas sama 14 lindu? Paberilt kontrollida.
+* **Päris vastuolud (käsitsi):** rõngas **1470232** on X91-s kahel real: FICHYP (11 h, tiib 75, 12.5 g) ja SYLBOR (15 h, tiib 82, 19.3 g)
+  → kas rõnga number on ühel neist vale? Ning ACRO91 1498003 aasta 1909 (sisestusviga, parandatud 1991-ks enamuse järgi).
+
+### 12.4 OCR-i täpsus võrreldes DBF-iga (artikli jaoks; `scripts/20_ocr_accuracy.py 1991`)
+Lindudel, mis on nii X91-s kui OCR-is (n ≈ 3 199):
+
+| Väli | Kokkulangevus |
+|---|---|
+| liik | 99,94 % |
+| sugu | 98,84 % |
+| vanus | 98,44 % |
+| kuupäev | 91,99 % |
+| kell | 81,41 % |
+
+OCR-i puhastusreeglite kasutus: rõnga jada-parandus 462, prügimärgi eemaldus 115, DBF-iga sobitus 107, liigikoodi puhastus 73;
+3 rida parsimatud, 1 liigikood lahendamata („PMVIIIR“, rõngas 140410).
+Järeldus: OCR on liigi ja koodide osas usaldusväärne, kuupäeva/kella osas mitte — sobib **katvuse kontrolliks ja puuduvate kirjete leidmiseks**, mitte iseseisvaks allikaks.
+
+### 12.5 Väljundfailid (`data/out/1991/`)
+`rongastused` (impordimall) · `korduspyygid` (impordimall) · `paritolu` (iga rõnga väärtused allikate kaupa) ·
+`konfliktid` · `kontrolli_paarid` · `ocr_parandused` · `valja_jaetud` · `kokkuvote` (liigiti vs Koond).
+
+### 12.6 Järgmised sammud 1991
+1. Terje 1991 kolm lehte CSV-na → `raw/terje/1991__pohi.csv`, `1991__suured_rongad.csv`, `1991__taaspyygid.csv`; käivitada uuesti.
+2. Kristjan: 1470232; CYACAE/PHYLUS paarid; mitte-x seeriate vanad tähed (p, h, u, k → millised rõngad?).
+3. Rõngastaja nimed (malli väli) — kas on teada?
+| 2026-12-07 | 1991 pilootaasta: skriptid 03, 10, 20; ref/-tabelid; väljund data/out/1991 | §12 |

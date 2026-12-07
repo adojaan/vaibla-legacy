@@ -1,0 +1,480 @@
+#!/usr/bin/env python3
+"""Normalise all sources of one season, merge them per ring and write the
+unified output (import-template layout) plus provenance and conflict tables.
+
+Usage: python scripts/10_build_year.py 1991
+
+Inputs (whatever exists for the year, see SOURCES):
+  data/interim/dbf_csv/<X..>.csv, <ACRO..>.csv   (step 01)
+  data/interim/ocr/<file>__Sheet1.csv           (step 03)
+  raw/terje/<year>__<sheet>.csv                  (CSV export of Terje's sheet)
+Outputs in data/out/<year>/:
+  vaibla_<year>_rongastused.csv    one row per ringed bird (template columns)
+  vaibla_<year>_korduspyygid.csv   one row per recapture (template columns)
+  vaibla_<year>_paritolu.csv       per ring: which sources, value per source
+  vaibla_<year>_konfliktid.csv     per ring+field disagreements and resolution
+  vaibla_<year>_ocr_parandused.csv OCR ring/species/date cleaning log
+  vaibla_<year>_kokkuvote.csv      species counts per source vs Koond
+Rules are documented in docs/LOG.md §6, §11 and §12.
+"""
+import collections
+import csv
+import datetime as dt
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+P = lambda *a: os.path.join(ROOT, *a)
+
+SOURCES = {
+    1991: {"dbf_x": "X91", "dbf_acro": "ACRO91", "ocr": "Vaibla1991_1__Sheet1"},
+}
+# Source priority when no majority exists (docs/LOG.md §6)
+PRIORITY = ["X", "ACRO", "TERJE", "OCR"]
+FIELDS = ["species", "sex", "age", "date", "hour", "wing", "mass", "fat"]
+SITE = ("Vaibla, Kolga-Jaani vald, Viljandimaa", "58.40420", "26.07517")
+
+
+def read_csv(path):
+    with open(path, encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def ref(name, key, val):
+    return {r[key]: r[val] for r in read_csv(P("ref", name))}
+
+
+OLD2NEW = ref("species_old_to_new.csv", "old_code", "new_code")
+AGE = ref("age_codes.csv", "old_code", "euring")
+SEX = ref("sex_codes.csv", "old_code", "new_code")
+KOOND = read_csv(P("ref", "koond_1987_1993.csv"))
+KNOWN_NEW = {r["code"] for r in KOOND}
+KNOWN = KNOWN_NEW | set(OLD2NEW) | {"PUUDUB"}
+
+
+def species(code):
+    c = (code or "").upper().replace(" ", "")
+    return OLD2NEW.get(c, c)
+
+
+def num(v):
+    v = (v or "").strip().replace(",", ".")
+    try:
+        f = float(v)
+    except ValueError:
+        return ""
+    return ("%g" % f)
+
+
+def age_code(v):
+    v = (v or "").strip().upper()
+    return AGE.get(v, "?" + v)
+
+
+def rec(src, ref_, ring, sp, sex, age, date, hour, wing="", mass="", fat="", **kw):
+    r = dict(src=src, ref=ref_, ring=ring, species_orig=sp, species=species(sp),
+             sex=sex, age=age, date=date, hour=hour, wing=wing, mass=mass, fat=fat)
+    r.update(kw)
+    return r
+
+
+# ---------------------------------------------------------------- DBF
+def ymd(v):
+    v = (v or "").strip()
+    return f"{v[:4]}-{v[4:6]}-{v[6:8]}" if len(v) == 8 else ""
+
+
+def load_dbf(name, tag):
+    """X/ACRO DBFs. Missing-value codes TIIB 0, KAAL 0.0, RASV 9 -> empty
+    (LOG §11.3/§11.9). Returns (ringings, recaptures)."""
+    rows = read_csv(P("data", "interim", "dbf_csv", name + ".csv"))
+    out, recaps = [], []
+    for r in rows:
+        if not r["RONG"]:
+            continue
+        wing = "" if num(r.get("TIIB")) in ("", "0") else num(r.get("TIIB"))
+        mass = "" if num(r.get("KAAL")) in ("", "0") else num(r.get("KAAL"))
+        fat = "" if (r.get("RASV") or "").strip() in ("", "9") else r["RASV"].strip()
+        hour = r.get("KELL", "").strip()
+        out.append(rec(tag, f"{name}#{r['_recno']}", r["RONG"], r["LIIK"],
+                       SEX.get(r.get("SUGU", "").strip(), "?" + r.get("SUGU", "")),
+                       age_code(r.get("VAN")), ymd(r["KUUP"]), hour, wing, mass, fat))
+        for k in ("TP1", "TP2", "TP3", "TP4", "TP5", "TP6"):
+            if r.get(k):
+                recaps.append(dict(src=tag, ref=f"{name}#{r['_recno']}.{k}",
+                                   ring=r["RONG"], date=ymd(r[k])))
+    return out, recaps
+
+
+# ---------------------------------------------------------------- OCR
+OCR_DIGIT = str.maketrans({"O": "0", "o": "0", "D": "0", "Q": "0", "l": "1", "I": "1",
+                           "i": "1", "j": "1", "J": "1", "|": "1", "!": "1", "/": "1",
+                           "B": "8", "S": "5", "s": "5", "Z": "2", "z": "2", "b": "6",
+                           "G": "6", "g": "9", "q": "9", "T": "7", "M": "4", "C": "0"})
+
+
+def lev(a, b):
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def clean_species(v, log, ref_):
+    raw = v
+    v = re.sub(r"[^A-Za-z0-9]", "", v or "").upper()
+    v = v.translate(str.maketrans({"8": "B", "0": "O", "1": "I", "5": "S", "6": "G"}))
+    if v and v[0] not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+        v = v[1:]
+    if len(v) == 7 and v[1:] in KNOWN:   # stray leading glyph (e.g. "i SYLBOR")
+        v = v[1:]
+    if v in KNOWN or not v:
+        if v != (raw or "").strip().upper():
+            log.append((ref_, "species", raw, v, "glyph cleanup"))
+        return v
+    best = min(KNOWN, key=lambda k: lev(v, k))
+    if lev(v, best) <= 2:
+        log.append((ref_, "species", raw, best, f"nearest known code (lev={lev(v, best)})"))
+        return best
+    log.append((ref_, "species", raw, v, "UNRESOLVED"))
+    return v
+
+
+def clean_date(v, year):
+    v = (v or "").translate(OCR_DIGIT)
+    m = re.search(r"(\d{1,2})\.(\d{1,2})\.(\d{2})", v)
+    if not m:
+        return ""
+    d, mth, y = map(int, m.groups())
+    try:
+        return dt.date(1900 + y, mth, d).isoformat()
+    except ValueError:
+        return f"?{v}"
+
+
+def load_ocr(name, year, log):
+    rows = read_csv(P("data", "interim", "ocr", name + ".csv"))
+    out, prev = [], None
+    for r in rows:
+        raw = r["c0"]
+        if not raw or not r.get("c1"):
+            continue
+        ref_ = f"{name}#row{r['_row']}"
+        cand = re.sub(r"[^0-9]", "", raw.translate(OCR_DIGIT))
+        expected = str(prev + 1) if prev else None
+        ring, note = None, ""
+        if len(cand) == 8 and cand[0] == "1":
+            cand, note = cand[1:], "leading glyph dropped"
+        if expected and cand == expected:
+            ring = cand
+        elif expected and len(cand) == len(expected) and lev(cand, expected) <= 2:
+            ring, note = expected, f"sequence-inferred (read {cand})"
+        elif 4 <= len(cand) <= 7:
+            ring = cand
+        if ring is None:
+            log.append((ref_, "ring", raw, "", "UNPARSEABLE row skipped"))
+            continue
+        if note:
+            log.append((ref_, "ring", raw, ring, note))
+        prev = int(ring)
+        sp = clean_species(r["c1"], log, ref_)
+        sex_raw = re.sub(r"[^A-Za-z]", "", r.get("c2", "")).upper().replace("L", "I")
+        age_raw = re.sub(r"[^A-Za-z]", "", r.get("c3", "")).upper()
+        hour = re.sub(r"[^0-9]", "", (r.get("c4") or "").translate(OCR_DIGIT))
+        date = clean_date(r.get("c5"), year)
+        if sp == "PUUDUB":
+            continue  # ring listed as missing/not used: not a bird (LOG §12)
+        series = "x" if len(ring) == 7 and ring[:2] in ("13", "14") else "?"
+        out.append(rec("OCR", ref_, ring, sp, SEX.get(sex_raw, "?" + sex_raw),
+                       age_code(age_raw), date, hour.lstrip("0") or ("0" if hour else ""),
+                       series=series))
+    return out
+
+
+def rematch_ocr(ocr, dbf, log):
+    """An OCR ring absent from the DBFs is most likely a misread. If exactly one
+    DBF ring with the same species and date lies within edit distance 2, and
+    that DBF ring was not itself read by OCR, the OCR row is assigned to it."""
+    dbf_rings = {r["ring"] for r in dbf}
+    by_key = collections.defaultdict(set)
+    for r in dbf:
+        by_key[(r["species"], r["date"])].add(r["ring"])
+    by_sp = collections.defaultdict(set)
+    for r in dbf:
+        by_sp[r["species"]].add(r["ring"])
+    ocr_rings = collections.Counter(r["ring"] for r in ocr)
+    for r in ocr:
+        if r["ring"] in dbf_rings:
+            continue
+        def best(pool, maxd):
+            scored = sorted((lev(c, r["ring"]), c) for c in pool if not ocr_rings[c])
+            scored = [s for s in scored if s[0] <= maxd]
+            if scored and (len(scored) == 1 or scored[0][0] < scored[1][0]):
+                return [scored[0][1]], scored[0][0]
+            return [], None
+        cands, d = best(by_key.get((r["species"], r["date"]), ()), 2)
+        rule = f"matched to DBF ring by species+date (unique best, lev={d})"
+        if not cands:  # date may be misread too: same species, ring 1 edit away
+            cands, d = best(by_sp.get(r["species"], ()), 1)
+            rule = "matched to DBF ring by species only (unique, lev=1); date compared later"
+        if cands:
+            log.append((r["ref"], "ring", r["ring"], cands[0], rule))
+            ocr_rings[cands[0]] += 1
+            r["ring"] = cands[0]
+    return ocr
+
+
+# ---------------------------------------------------------------- Terje
+def load_terje(year):
+    out, recaps = [], []
+    base = P("raw", "terje")
+    if not os.path.isdir(base):
+        return out, recaps, False
+    found = False
+    for fn in sorted(os.listdir(base)):
+        if not fn.startswith(f"{year}__") or not fn.endswith(".csv"):
+            continue
+        found = True
+        sheet = fn[len(f"{year}__"):-4]
+        for i, r in enumerate(read_csv(os.path.join(base, fn)), 2):
+            ring = (r.get("Rõngakood:numbrid") or "").strip()
+            if not ring:
+                continue
+            d = (r.get("Kuupäev") or "").strip()
+            try:
+                date = dt.datetime.strptime(d, "%d.%m.%Y").date().isoformat()
+            except ValueError:
+                date = "?" + d
+            ref_ = f"terje{year}/{sheet}#row{i}"
+            if "taasp" in sheet.lower():
+                recaps.append(dict(src="TERJE", ref=ref_, ring=ring, date=date))
+                continue
+            h = (r.get("Kellaaeg") or "").split(":")[0].strip()
+            sx = (r.get("Sugu") or "").strip().upper()
+            out.append(rec("TERJE", ref_, ring, r.get("Liik", ""),
+                           SEX.get(sx, sx if sx in ("F", "M", "U") else "?" + sx),
+                           (r.get("Vanus") or "").strip() or "2", date,
+                           h.lstrip("0") or ("0" if h else ""),
+                           num(r.get("Tiiva pikkus")), num(r.get("Mass")),
+                           (r.get("Rasvasus") or "").strip()))
+    return out, recaps, found
+
+
+# ---------------------------------------------------------------- merge
+def norm(field, v):
+    if v in (None, "", "?"):
+        return ""
+    if field == "sex" and v == "U":
+        return ""
+    if field == "age" and v == "2":
+        return ""   # LV = unknown age: carries no information against 3/4
+    return v
+
+
+def resolve(field, vals):
+    """vals: list of (src, value). Returns (value, status)."""
+    # values that failed OCR parsing ('?...') carry no evidence
+    filled = [(s, v) for s, v in vals if norm(field, v) != "" and not v.startswith("?")]
+    distinct = {v for _, v in filled}
+    if not filled:
+        return "", "empty"
+    if len(distinct) == 1:
+        bad_ocr = any(s == "OCR" and v.startswith("?") for s, v in vals)
+        return filled[0][1], ("ocr_misread" if bad_ocr else
+                              "agree" if len(filled) > 1 else "single")
+    non_ocr = {v for s, v in filled if s != "OCR"}
+    if len(non_ocr) == 1:
+        # only OCR dissents from (agreeing) original sources: OCR misread
+        return non_ocr.pop(), "ocr_misread"
+    cnt = collections.Counter(v for _, v in filled)
+    (top, n), *rest = cnt.most_common()
+    if n > rest[0][1]:
+        return top, "auto_majority"
+    best = min(filled, key=lambda sv: PRIORITY.index(sv[0]))
+    return best[1], "needs_review"
+
+
+def main(year):
+    cfg = SOURCES[year]
+    ocr_log, records, recaps = [], [], []
+    if "dbf_x" in cfg:
+        a, b = load_dbf(cfg["dbf_x"], "X"); records += a; recaps += b
+    if "dbf_acro" in cfg:
+        a, b = load_dbf(cfg["dbf_acro"], "ACRO"); records += a; recaps += b
+    if "ocr" in cfg:
+        records += rematch_ocr(load_ocr(cfg["ocr"], year, ocr_log),
+                               [r for r in records if r["src"] in ("X", "ACRO")], ocr_log)
+    excluded = [r for r in records if r["species"] == "PUUDUB"]
+    records = [r for r in records if r["species"] != "PUUDUB"]
+    a, b, has_terje = load_terje(year); records += a; recaps += b
+
+    by_ring = collections.defaultdict(list)
+    for r in records:
+        by_ring[r["ring"]].append(r)
+
+    merged, prov, conflicts, dups = [], [], [], []
+    for ring, rs in sorted(by_ring.items(), key=lambda kv: int(kv[0])):
+        # identical duplicates within one source -> keep one (LOG §11.9)
+        seen, uniq = set(), []
+        for r in rs:
+            key = (r["src"],) + tuple(r[f] for f in FIELDS)
+            if key in seen:
+                dups.append((ring, r["ref"]))
+                continue
+            seen.add(key)
+            uniq.append(r)
+        srcs = sorted({r["src"] for r in uniq}, key=PRIORITY.index)
+        m = {"ring": ring, "sources": ";".join(srcs), "n_sources": len(srcs),
+             "refs": ";".join(r["ref"] for r in uniq),
+             "series": next((r.get("series") for r in uniq if r.get("series")), "x")}
+        p = {"ring": ring, "sources": m["sources"]}
+        for f in FIELDS:
+            vals = [(r["src"], r[f]) for r in uniq]
+            v, status = resolve(f, vals)
+            m[f] = v
+            p.update({f"{f}_{s}": "|".join(sorted({x for ss, x in vals if ss == s and x}))
+                      for s in srcs})
+            if status in ("auto_majority", "needs_review", "ocr_misread"):
+                conflicts.append({"ring": ring, "field": f, "status": status, "chosen": v,
+                                  **{s: "|".join(sorted({x for ss, x in vals if ss == s}))
+                                     for s in PRIORITY},
+                                  "refs": m["refs"]})
+        m["species"] = species(m["species"])
+        merged.append(m)
+        prov.append(p)
+
+    # recaptures: one row per distinct (ring, date); attributes from ringing record
+    idx = {m["ring"]: m for m in merged}
+    rc = collections.defaultdict(set)
+    for r in recaps:
+        if r["date"]:
+            rc[(r["ring"], r["date"])].add(r["src"])
+    recap_rows = []
+    for (ring, date), srcs in sorted(rc.items(), key=lambda kv: (int(kv[0][0]), kv[0][1])):
+        base = idx.get(ring, {})
+        recap_rows.append((base, ring, date, ";".join(sorted(srcs))))
+
+    out = P("data", "out", str(year))
+    os.makedirs(out, exist_ok=True)
+    write_template(out, year, merged, recap_rows)
+    write_rows(os.path.join(out, f"vaibla_{year}_paritolu.csv"), prov)
+    write_rows(os.path.join(out, f"vaibla_{year}_konfliktid.csv"), conflicts,
+               ["ring", "field", "status", "chosen"] + PRIORITY + ["refs"])
+    write_rows(os.path.join(out, f"vaibla_{year}_ocr_parandused.csv"),
+               [dict(zip(["ref", "field", "raw", "clean", "rule"], x)) for x in ocr_log],
+               ["ref", "field", "raw", "clean", "rule"])
+    write_rows(os.path.join(out, f"vaibla_{year}_valja_jaetud.csv"),
+               [{"ring": r["ring"], "src": r["src"], "ref": r["ref"],
+                 "pohjus": "liik 'puudub' (rõngas kirjas, lindu pole)", "date": r["date"]}
+                for r in excluded])
+    # possible OCR<->DBF pairs that the automatic rules did not merge (manual review)
+    ocr_only = [m for m in merged if m["sources"] == "OCR"]
+    dbf_only = [m for m in merged if "OCR" not in m["sources"]]
+    pairs = []
+    for o in ocr_only:
+        scored = sorted((lev(d["ring"], o["ring"]), d["ring"], d) for d in dbf_only
+                        if d["species"] == o["species"])
+        scored = [s for s in scored if s[0] <= 3 and s[0] == scored[0][0]]
+        for dist, _, d in scored:  # closest DBF ring(s) only
+            pairs.append({"ocr_ring": o["ring"], "dbf_ring": d["ring"],
+                          "species": o["species"], "ocr_date": o["date"],
+                          "dbf_date": d["date"], "ring_lev": dist,
+                          "dbf_sources": d["sources"]})
+    write_rows(os.path.join(out, f"vaibla_{year}_kontrolli_paarid.csv"), pairs,
+               ["ocr_ring", "dbf_ring", "species", "ocr_date", "dbf_date", "ring_lev",
+                "dbf_sources"])
+    summary(out, year, merged, records)
+    print(f"{year}: {len(records)} source rows -> {len(merged)} birds, "
+          f"{len(recap_rows)} recaptures, {len(conflicts)} field conflicts "
+          f"({sum(c['status'] == 'needs_review' for c in conflicts)} need review), "
+          f"{len(dups)} identical duplicates dropped, terje={'yes' if has_terje else 'NO'}")
+    print("sources per bird:", dict(collections.Counter(m["sources"] for m in merged)))
+
+
+TEMPLATE_R = ["Rõngakood:tähed", "Rõngakood:numbrid *", "Värvirõngad", "Täiendavad märgised",
+              "Liik *", "Sugu", "Vanus *", "Pesakonna suurus", "Staatus", "Kuupäev *",
+              "Kellaaeg", "Rõngastaja", "Kaasrõngastaja", "Asukoht", "Asukoht laiuskraad *",
+              "Asukoht pikkuskraad *", "Kasti/võrgu/pesa nr", "Püügimeetod", "Seisund",
+              "Leiu/püügi tingimused", "Meelitusvahendid", "Märkused", "Mass", "Rasvasus",
+              "Tiiva pikkus", "Saba pikkus", "Sabasulgede vahe", "Jooksme pikkus",
+              "Jooksme meetod", "Noka pikkus", "Noka meetod", "Pea üldpikkus",
+              "Tagaküünise pikkus"]
+TEMPLATE_K = (TEMPLATE_R[:2] + ["Uus rõnga kood"] + TEMPLATE_R[2:4] + ["Keskus"]
+              + TEMPLATE_R[4:12] + ["Kaasrõngastaja 1", "Kaasrõngastaja 2", "Kaasrõngastaja 3"]
+              + TEMPLATE_R[13:])
+
+
+def sp33(code):
+    return code[:3].capitalize() + " " + code[3:].lower() if len(code) == 6 else code
+
+
+def ddmmyyyy(iso):
+    try:
+        return dt.date.fromisoformat(iso).strftime("%d.%m.%Y")
+    except ValueError:
+        return iso
+
+
+def write_template(out, year, merged, recap_rows):
+    def base_row(m, date, extra_note):
+        notes = [f"allikad: {m.get('sources', '')}"]
+        if m.get("series") not in ("x", None):
+            notes.append("rõngaseeria vana tähis teadmata (mitte x)")
+        if extra_note:
+            notes.append(extra_note)
+        h = m.get("hour", "")
+        return {"Rõngakood:tähed": "", "Rõngakood:numbrid *": m.get("ring", ""),
+                "Liik *": sp33(m.get("species", "")), "Sugu": m.get("sex", "") or "U",
+                "Vanus *": m.get("age", "") or "2", "Kuupäev *": ddmmyyyy(date),
+                "Kellaaeg": f"{int(h):02d}:00" if h.isdigit() else "",
+                "Asukoht": SITE[0], "Asukoht laiuskraad *": SITE[1],
+                "Asukoht pikkuskraad *": SITE[2], "Märkused": "; ".join(notes)}
+    rows = []
+    for m in merged:
+        r = base_row(m, m["date"], "")
+        r.update({"Mass": m["mass"], "Rasvasus": m["fat"], "Tiiva pikkus": m["wing"]})
+        rows.append(r)
+    write_rows(os.path.join(out, f"vaibla_{year}_rongastused.csv"), rows, TEMPLATE_R)
+    krows = []
+    for m, ring, date, srcs in recap_rows:
+        r = base_row(m or {"ring": ring}, date, f"taaspüük; allikas {srcs}"
+                     + ("" if m else "; RÕNGASTAMISE KIRJE PUUDUB"))
+        r["Rõngakood:numbrid *"] = ring
+        r["Kellaaeg"] = ""
+        krows.append(r)
+    write_rows(os.path.join(out, f"vaibla_{year}_korduspyygid.csv"), krows, TEMPLATE_K)
+
+
+def write_rows(path, rows, fields=None):
+    fields = fields or sorted({k for r in rows for k in r}, key=lambda k: (k != "ring", k))
+    with open(path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def summary(out, year, merged, records):
+    k = {r["code"]: int(r[str(year)]) for r in KOOND}
+    merged_c = collections.Counter(m["species"] for m in merged)
+    per_src = {s: collections.Counter(species(r["species"]) for r in records if r["src"] == s)
+               for s in PRIORITY}
+    rows = []
+    for code in sorted(set(k) | set(merged_c)):
+        if not k.get(code) and not merged_c.get(code):
+            continue
+        rows.append({"liik": code, "koond": k.get(code, 0), "yhendatud": merged_c.get(code, 0),
+                     "vahe": merged_c.get(code, 0) - k.get(code, 0),
+                     **{s: per_src[s].get(code, 0) for s in PRIORITY}})
+    rows.append({"liik": "KOKKU", "koond": sum(k.values()), "yhendatud": len(merged),
+                 "vahe": len(merged) - sum(k.values()),
+                 **{s: sum(per_src[s].values()) for s in PRIORITY}})
+    write_rows(os.path.join(out, f"vaibla_{year}_kokkuvote.csv"), rows,
+               ["liik", "koond", "yhendatud", "vahe"] + PRIORITY)
+
+
+if __name__ == "__main__":
+    main(int(sys.argv[1]))

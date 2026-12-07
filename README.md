@@ -10,6 +10,8 @@ Kogu metoodika, leiud, otsused ja tegevuslogi: **[docs/LOG.md](docs/LOG.md)**.
 ## Struktuur
 
 ```
+raw/ocr/          OCR-i tabelid (FineReaderi xlsx), muutmata
+ref/              koodiraamatud (liigid vana->uus, vanus, sugu) ja Koondi arvud 1987-1993
 raw/dbf/          algsed DBF-id muutmata kujul (md5: raw/dbf.md5); "- Copy" duplikaadid välja jäetud
 scripts/          töötlusskriptid, nummerdatud käivitusjärjekorras
 data/interim/     genereeritud vahetulemused (gitis ei hoita, tekivad skriptidest)
@@ -25,6 +27,9 @@ Skannid ja OCR-projektid (~25 MB+ PDF-e, FineReaderi projektid) jäävad Google 
 ```bash
 python3 scripts/01_dbf_to_csv.py raw/dbf data/interim/dbf_csv   # lugemine + terviklikkuse raport
 python3 scripts/02_dbf_overview.py data/interim/dbf_csv         # ülevaade, allikate kattuvus
+python3 scripts/03_xlsx_to_csv.py raw/ocr/Vaibla1991_1.xlsx data/interim/ocr
+python3 scripts/10_build_year.py 1991                          # ühendamine -> data/out/1991
+python3 scripts/20_ocr_accuracy.py 1991                         # OCR täpsus vs DBF
 ```
 
 Sammud 01–02 vajavad ainult Pythoni standardteeki; edasised sammud `pip install -r requirements.txt`.
