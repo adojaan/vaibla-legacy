@@ -1,0 +1,5 @@
+# Step 01-02 use only the standard library.
+# Later steps (Sheets/xls import, merging):
+pandas>=2.2
+xlrd>=2.0      # legacy .xls (2000d)
+openpyxl>=3.1  # .xlsx (OCR experiments)

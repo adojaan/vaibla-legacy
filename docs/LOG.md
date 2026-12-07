@@ -1,0 +1,170 @@
+# Vaibla vanade rõngastusandmete päästmine (1987–2008) — uurimislogi ja tööplaan
+
+Versioon 0.1 · 2026-12-07 · koostas Claude (Opus 5.5) koos Kristjaniga
+
+---
+
+## 1. Eesmärk
+
+Koondada kõik Vaibla vanad rõngastusandmed (1987–1993 ning 2001–2008) ühtsesse, praeguste
+„Vaibla rõngastusaruanne …“ failidega sarnasesse vormingusse (Google Sheets, hiljem ka andmebaas).
+Iga kirje juures peab olema näha, **mis allikast** see tuli, **mitu allikat seda kinnitavad** ja **mis vastuolud** on.
+Töö peab olema dokumenteeritud nii, et sellest saaks kirjutada teadusartikli (andmete päästmise metoodika).
+
+## 2. Uurimisküsimused
+
+1. **Q1 – Säilivus:** kas 30+ aasta vanused DBF-failid (osaliselt 8" flopidelt) on loetavad ja terviklikud?
+2. **Q2 – Katvus:** kui suur osa iga aasta rõngastustest (koondtabeli järgi) on mingis digitaalses allikas olemas kirje tasemel?
+3. **Q3 – Kattuvus ja täiendavus:** mil määral allikad (DBF, OCR, Terje uussisestus) kordavad ja mil määral täiendavad teineteist?
+4. **Q4 – Täpsus:** kui suur on veamäär igas allikatüübis (OCR vs käsitsi sisestus vs algne DBF), mõõdetuna allikate omavahelise kokkulangevusega?
+5. **Q5 – Ühtlustamine:** kuidas teisendada ajaloolised koodid (liigilühendid, vanusekoodid, rõngaseeriad ilma tähtedeta) tänapäevasesse vormingusse ilma infot kaotamata?
+
+## 3. Inventuur — mis materjal on olemas
+
+Juurkaust: `orn/Vaibla/vanad` (Drive, ka lokaalselt sünkroonitud `I:\My Drive\orn\Vaibla\vanad`).
+
+### 3.1 `dbfid/` — algsed dBase-failid
+
+Kõik DBF-id on dBase III (0x03), kooditabel ilmselt CP775/866 (balti). Loetud oma Pythoni-lugejaga, ilma lisateekideta.
+
+| Fail | Muudetud | Kirjeid | Aasta(d) | Sisu | Märkused |
+|---|---|---|---|---|---|
+| VARIA'89.DBF | 2001-01-26 | 2 720 | 1989 | kõik liigid, väljad KUU/PAEV/KELL/RONGAS/VANUS/SUGU/RASV/TIIB/KAAL/TAASP | **Vigane:** 2 158 kirjel LIIK tühi, VANUS-väljas prügimärgid. Rõngad 7…1 301 000 |
+| VAIBLA90.DBF | 1995-02-18 | 5 282 | 1990 | ainult *Acrocephalus* (5 liiki), biomeetria + taaspüügid TP1–TP6 | identne failiga „VAIBLA90 - Copy“ |
+| X90.DBF | 1993-08-01 | 10 506 | 1990 | kõik liigid (57), rõngad 1351751–1385000 | 41 kirjel kuupäev puudu; 3 503 kirjel puudub biomeetria, mis VAIBLA90-s on |
+| ACRO91.DBF | 1995-03-09 | 2 178 | 1991 | *Acrocephalus* + TP | 1 kirje aastaga „1909“ (sisestusviga) |
+| X91.DBF | 1994-12-15 | 3 341 | 1991 | kõik liigid (45) | 6 kuupäevata; 2 korduvat rõngast; VAN koodid A/J/P/E/V |
+| ACRO92.DBF | 1995-02-01 | 3 908 | 1992 | *Acrocephalus*, ainult RONG/LIIK/SUGU/VAN/KELL/KUUP/TP1–2 | |
+| X92.DBF | 1995-02-01 | 6 201 | 1992 | kõik liigid (51), rõngad 1450001–1499600 | 5 täiesti tühja kirjet; 27 kuupäevata |
+| X93.DBF | 2001-01-26 | 32 | 1993 | **ainult liigikoond** (pivot), kokku 982 | kirjeid ei ole |
+| VASUPER.DBF | 1995-03-09 | 11 368 | 1990–92 | = VAIBLA90 + ACRO91 + ACRO92 (V = Vaibla) | identne „VASUPER - Copy“-ga |
+| SUPER.DBF | 1995-03-21 | 18 959 | 1990–94 | *Acrocephalus* „superbaas“: VASUPER (KOHT=V) + 7 591 kirjet KOHT=H (1991–1994) | arvutatud väljad (KATASA, TBTASA, AKUP, PENT…); 658 KAAL / 600 TIIB / 506 RASV erinevust võrreldes VASUPER-iga → **parandatud versioon?** |
+
+**Järeldus Q1:** kõik failid on struktuurselt terved (failisuurus = päis + kirjed + EOF-bait, 0 kustutatud kirjet).
+Ainuke sisuliselt rikutud fail on **VARIA'89** (LIIK enamikul kirjetel kadunud, prügimärgid) — kooskõlas sellega, et see päästeti hiljem (failikuupäev 2001).
+„- Copy“ failid on md5 järgi bait-baidilt identsed → võib arhiivi jätta, töötlusest välja.
+
+### 3.2 Sheet „Vaibla iidsed“
+
+Lehed vastavad DBF-idele: X92, X91, X90, vasuper, 89_vigane, a90, a91, a92, acr_super + „1992 skänn“ (OCR tekst).
+Ridade arv klapib DBF-idega (+päis), v.a **89_vigane: 2 685 rida vs 2 720 kirjet DBF-is (~35 puudu)** → DBF on täielikum.
+Järeldus: sheet ei lisa DBF-idele uut infot (v.a võimalikud käsitsi parandused – kontrollida diff'iga), seega **algallikaks võtame DBF-id**.
+„1992 skänn“ on toores OCR-tekst saatekirjast alates — vajab parsimist, mitte kasutamist tabelina.
+
+### 3.3 `ocrid/` — skannid ja OCR katsetused
+
+* `Vaibla170793_1992aruanne.pdf` (25 MB), `vaibla92_1.pdf`, `vb92aruanne{,_a,_b,_c}/` (FineReaderi projektid, lehed TIFF-idena), `vb92aruanne_c.csv/.txt/.xlsx`, `vaibla92_1*.xlsx` (ABBYY + Readiris katsetused), `*.blk/.fbt` (FineReaderi mallid).
+* `1991/`: `Vaibla1991-1..3.pdf`, `Vaibla1991_1.xlsx`, FineReaderi projekt `91aruanne/` (lk 0073…).
+* `acroproject87/`: FineReaderi projekt (lk 0001…) 1987 *Acrocephalus*-projekti aruanne; `Vaibla 1987 kõik koos.xls`.
+* `1992 import` (gsheet).
+* Lehepildid on FineReaderi sisevormingus (`Image/bwPage.frdat`/`.tiff`) — kokku ~2 260 pildifaili.
+
+### 3.4 `iidsed-terje/` — tänapäevane uussisestus paberkaustadest
+
+Otseteed 7 sheetile: 1987, 1988, 1989, 1990, 1991, 1992, 1993. Vorming juba **RG/EURING-laadne**:
+`Eesnimi | Perek.nimi | Rõngakood:tähed | Rõngakood:numbrid | Liik ("rip rip") | Sugu | Vanus (EURING 3/4…) | Asukoht | Kuupäev | Kellaaeg | Tiib | Mass | Rasvasus`.
+Täht: 1992 „X“, 1989 tühi. **1989 Terje-lehes on rõngad 1183001… mida VARIA'89 DBF-is pole** → allikad täiendavad teineteist.
+
+### 3.5 `2000d/` — 2001–2008 xls
+
+`Vaibla2001kõikviimane.xls`, `2002/2003/2004 kõik koos.xls`, `Vaibla 2005–2008 rõngastusaruanne.xls`. Eeldatavalt ühtlases vormingus; 2009–2014 andmeid ei ole (ka koondtabelis pole neid aastaid).
+
+### 3.6 Referents: „Vaibla püügiarvud 1987–2026“ → leht **Koond**
+
+Liik × aasta arvud, kokku: 1987 **1 205**, 1988 **2 444**, 1989 **6 396**, 1990 **11 646**, 1991 **3 500**, 1992 **6 377**, 1993 **1 000**.
+Lehed „Vanad nimed“, „Lisaliigid“, „Liigid“ – liigikoodide vastavus.
+
+## 4. Esmane katvusanalüüs (Q2, Q3)
+
+| Aasta | Koond | DBF kirjeid (kõik liigid) | Märkus |
+|---|---|---|---|
+| 1987 | 1 205 | – | ainult OCR (acroproject87, „1987 kõik koos.xls“) + Terje |
+| 1988 | 2 444 | – | ainult Terje (+ võimalikud skannid?) |
+| 1989 | 6 396 | 2 720 (vigane) | DBF katab ≤43%; Terje + VARIA'89 kokku |
+| 1990 | 11 646 | X90 10 506 + VAIBLA90-st 182 ACRARU (40xxx rõngad) = 10 688 | ~960 puudu → Terje/OCR |
+| 1991 | 3 500 | X91 3 341 | ACRSCH 1 469 = koond 1 469 ✓ |
+| 1992 | 6 377 | X92 6 196 | ACRSCH 2 700 = koond ✓; ülejäänu OCR „1992 aruanne“ / Terje |
+| 1993 | 1 000 | X93 ainult koond (982) | kirjed ainult Terje lehes |
+
+Allikate kattuvus rõnganumbri järgi (DBF-id omavahel):
+* VAIBLA90 ⊂ X90 (5 100 ühist; 182 ACRARU suurt rõngast ainult VAIBLA90-s). **X90-l puudub biomeetria 3 503 kirjel, mis VAIBLA90-s olemas** → ühendamisel võtta väljade kaupa.
+* ACRO91 ∩ X91 = 2 111 / 2 178; ACRO92 ∩ X92 = 3 802 / 3 908. **Puuduvad 67 + 106 (ja 1990: 182) on täpselt kõik ACRARU (rookräts) kirjed** — suured rõngad (seeria 40xxx) olid eraldi ja X-failidesse (väikesed rõngad) ei läinud. ACRO-failid on seega ainus digitaalne rookrätsu allikas 1990–92.
+* SUPER (KOHT=V) = VASUPER; **KOHT=H 7 591 kirjet (1991–1994) on teine püügikoht** — täpsustada (vt küsimused).
+
+## 5. Andmemudel (siht)
+
+Üks rida = üks püük (rõngastamine või taaspüük), veerud nagu tänapäeva rõngastusaruandes (+ päritolu):
+
+```
+record_id | aasta | kuupaev | kell | rongas_seeria | rongas_nr | rongas_taht_orig | liik_kood_6 (ACRSCH) |
+liik_kood_orig | vanus_euring | vanus_orig | sugu | tiib | mass | rasv | puugi_tyyp (R/T) | koht |
+allikad (nt "X90;VAIBLA90;TERJE90") | allikate_arv | konflikt (Y/N) | otsus | markus
+```
+
+Lisatabelid:
+* `allikad_raw` — iga allika iga rida muutmata kujul (+ fail, rida/lk), et kõik oleks jälgitav.
+* `konfliktid` — rõngas, väli, väärtused allikate kaupa, automaatne soovitus, inimese otsus, põhjendus.
+* `koodid` — liigikoodide (vana → uus), vanusekoodide (A/J/P/E/V/O → EURING), rõngaseeriate (ilma täheta → X; hiljem P…) vastavus.
+* `aasta_kokkuvote` — kirjete arv liigiti vs Koond, erinevus.
+
+## 6. Ühtlustamise ja otsustamise loogika
+
+1. **Võti** = (aasta, rõnganumber). Sama rõngas samal aastal mitmes allikas = sama sündmus, kui kuupäev ±1 p ja liik ühtivad; muidu konflikt.
+2. **Väljade kaupa ühendamine:** täidetud väärtus võidab tühja; kui kaks täidetud väärtust erinevad → konflikt.
+3. **Allikate usaldusjärjestus vaikimisi** (muudetav): DBF (originaal, sisestatud kohe) > Terje (käsitsi paberilt) > OCR. Erand: SUPER parandused vs VASUPER — otsustada pärast mustri vaatlemist.
+4. **Konflikti lahendamine:** ≥2 allikat ühel meelel vs 1 → enamus; muidu märgitakse käsitsi kontrolliks (vajadusel vaadata skanni/paberit).
+5. **Koond kui kontroll:** iga aasta+liigi kirjete arv võrreldakse Koondiga; erinevus > 0 → uurida.
+6. **OCR-i kasutus:** esmalt mitte allikana, vaid (a) puuduvate kirjete leidmiseks ja (b) veamäära mõõtmiseks vs DBF/Terje. Uut OCR-i teha ainult lehtedele, mida teistes allikates pole.
+7. Iga teisendus ja otsus logitakse (artikkel!): skript + versioon + sisend → väljund.
+
+## 7. Tehniline lähenemine
+
+Soovitan **väikest tarkvaraprojekti** (git, nt `vaibla-legacy`), sest andmemaht (~45 000 kirjet + ~2 000 skannilehte) on Sheets-käsitööks liiga suur ja korratavus on artikli jaoks oluline.
+
+* `raw/` — DBF-id, Sheets'i CSV-ekspordid (muutmata, md5-ga).
+* `scripts/` — Python (venv: `pandas`, `xlrd`, `openpyxl`, `dbfread`; OCR jaoks Tesseract/ABBYY ekspordid).
+  * `01_dbf_to_csv.py` (olemas prototüüp), `02_sheets_export.py`, `03_xls_2000d.py`, `10_normalize.py`, `20_merge.py`, `30_report.py`.
+* `out/` — ühtlustatud CSV-d → laaditakse Google Sheetsi (iga aasta oma leht/fail) ja hiljem Cloud SQL / Postgres.
+* `docs/LOG.md` — see dokument, täieneb iga sammuga.
+
+Märkus: arvutis puudub Windowsi Python; WSL Ubuntu python3 on olemas, aga ilma teekideta → vaja `pip install` venv'i.
+
+## 8. Tööplaan (aasta-aastalt)
+
+| # | Etapp | Sisu | Väljund |
+|---|---|---|---|
+| 0 | Projekti alus | git-repo, venv, raw-failide koopia + md5, koodiraamatud (liik/vanus/rõngas) | repo, `koodid.csv` |
+| 1 | **1991** (pilootaasta) | X91 + ACRO91 + Terje 1991 + OCR 1991 näidis; ühendamine, konfliktid, võrdlus Koondiga | 1991 ühtlustatud leht + metoodika valideeritud |
+| 2 | 1992 | X92 + ACRO92 + Terje + „1992 skänn“/vb92 OCR | 1992 leht, OCR veamäär |
+| 3 | 1990 | X90 + VAIBLA90 + SUPER-i parandused + Terje | 1990 leht |
+| 4 | 1989 | VARIA'89 (vigane) + Terje 1989; LIIK taastamine rõngaseeriate/teiste väljade abil | 1989 leht |
+| 5 | 1993 | Terje 1993 vs X93 koond | 1993 leht |
+| 6 | 1987–1988 | Terje + acroproject87 OCR + „1987 kõik koos.xls“ | 1987, 1988 lehed |
+| 7 | 2001–2008 | xls → sama vorming (eeldatavalt lihtne) | 8 lehte |
+| 8 | „H“-koha andmed | otsustada, kas kuuluvad projekti | eraldi tabel |
+| 9 | Andmebaas + kokkuvõte | ühtne tabel kõigist aastatest, laadimine DB-sse; statistika artikliks (katvus, veamäärad allikatüübiti) | DB, joonised |
+
+Miks 1991 esimesena: väikseim aasta, kus on kõik kolm allikatüüpi (DBF ×2, Terje, OCR) ja DBF *Acrocephalus* klapib Koondiga täpselt → hea metoodika testimiseks.
+
+## 9. Lahtised küsimused Kristjanile
+
+1. Mis koht on SUPER.DBF-is **KOHT = H** (1991–1994, 7 591 kirjet, rõngad kuni 5 917 185)? Kas kuulub sellesse töösse?
+2. Millise täpse vorminguga on praegused „Vaibla rõngastusaruanne …“ failid (link ühele, nt 2025)? Kas siht on see või RG/EURING import (nagu Terje lehed)?
+3. Kas 1988 kohta on skanne/aruandeid, mida ma ei leidnud? Kas Terje lehti oli rohkem (1990 näiteks — leidsin otsetee, aga kas täielik)?
+4. Kas SUPER.DBF-i KAAL/TIIB/RASV erinevused VASUPER-ist on teadaolevad parandused (nt Acrocephalus-projekti kontroll)?
+5. Kas võib teha uue git-repo (kus? sinu Gitea `git.5dvision.ee` või GitHub)?
+6. Taaspüügid (TP1–TP6 DBF-ides, TAASP) — kas soovid need eraldi taaspüügi-ridadena nagu tänapäeva aruandes?
+
+## 10. Tegevuslogi
+
+| Kuupäev | Tegevus | Tulemus |
+|---|---|---|
+| 2026-12-07 | Drive'i kaustade inventuur (lokaalne sünk `I:\My Drive\orn\Vaibla\vanad`) | vt §3 |
+| 2026-12-07 | DBF-ide md5; „- Copy“ failid identsed | 3 duplikaati |
+| 2026-12-07 | Oma DBF-lugeja (Python, WSL), kõik 10 unikaalset DBF-i → CSV | kõik terved; VARIA'89 sisuliselt rikutud |
+| 2026-12-07 | Allikate kattuvus rõnganumbri järgi, väljade võrdlus | §4 |
+| 2026-12-07 | „Vaibla iidsed“ lehtede ridade arv vs DBF | 89_vigane ~35 rida lühem |
+| 2026-12-07 | Koond 1987–1993 liigiarvud loetud | §3.6, §4 |
+| 2026-12-07 | Terje lehtede päised (1989, 1992) | RG-vorming, täiendab DBF-e |
+| 2026-12-07 | Loodud git-repo `vaibla-legacy`; DBF-id → `raw/dbf/` (md5 `raw/dbf.md5`); skriptid `01_dbf_to_csv.py` (lugemine + terviklikkus), `02_dbf_overview.py` (ülevaade, kattuvus) | skriptid korduvad tulemused §3–4 |
+| 2026-12-07 | Täpsustus: X-failidest puuduvad ACRO-kirjed = kõik ACRARU (suured rõngad) | §4 |
