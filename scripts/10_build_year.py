@@ -27,11 +27,25 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 P = lambda *a: os.path.join(ROOT, *a)
 
+# OCR layouts: column of ring, species, sex, age, hour, date ("sexage" = one
+# column holding sex and age letters together)
+LAYOUT_1991 = {"ring": "c0", "sp": "c1", "sex": "c2", "age": "c3", "hour": "c4", "date": "c5"}
+LAYOUT_SKANN92 = {"ring": "c0", "sp": "c1", "sexage": "c2", "hour": "c3", "date": "c4"}
 SOURCES = {
-    1991: {"dbf_x": "X91", "dbf_acro": "ACRO91", "ocr": "Vaibla1991_1__Sheet1"},
+    1991: {"dbf_x": "X91", "dbf_acro": "ACRO91",
+           "ocr": ("ocr/Vaibla1991_1__Sheet1", LAYOUT_1991)},
+    1992: {"dbf_x": "X92", "dbf_acro": "ACRO92",
+           "ocr": ("sheets/vaibla_iidsed__1992 skänn", LAYOUT_SKANN92),
+           # "ocr2": "sheets/ocr_vb92aruanne_c__vb92aruanne_c.csv" -- NOT used: equals
+           # X92 100 % on date/hour, i.e. corrected against / derived from the DBF (LOG §13)
+           # Terje's 1992 sheet holds 36 birds with rings 1470357-1470392 that are
+           # in no 1992 DBF/OCR; their species mix equals Koond 1993 exactly (LOG §13)
+           "move_out": [(1470357, 1470392, 1993,
+                         "Terje 1992 lehel, kuid liigijaotus = Koond 1993; puudub X92/OCR-ist")]},
 }
 # Source priority when no majority exists (docs/LOG.md §6)
-PRIORITY = ["X", "ACRO", "TERJE", "OCR"]
+PRIORITY = ["X", "ACRO", "TERJE", "OCR2", "OCR"]
+OCRS = {"OCR", "OCR2"}
 FIELDS = ["species", "sex", "age", "date", "hour", "wing", "mass", "fat"]
 SITE = ("Vaibla, Kolga-Jaani vald, Viljandimaa", "58.40420", "26.07517")
 
@@ -156,15 +170,16 @@ def clean_date(v, year):
         return f"?{v}"
 
 
-def load_ocr(name, year, log):
-    rows = read_csv(P("data", "interim", "ocr", name + ".csv"))
+def load_ocr(name, year, log, L):
+    rows = read_csv(P("data", "interim", name + ".csv"))
+    name = os.path.basename(name)
     out, prev = [], None
     for r in rows:
-        raw = r["c0"]
-        if not raw or not r.get("c1"):
+        raw = r[L["ring"]]
+        if not raw or not r.get(L["sp"]):
             continue
         ref_ = f"{name}#row{r['_row']}"
-        cand = re.sub(r"[^0-9]", "", raw.translate(OCR_DIGIT))
+        cand = re.sub(r"[^0-9]", "", re.sub(r"\.0+$", "", raw.strip()).translate(OCR_DIGIT))
         expected = str(prev + 1) if prev else None
         ring, note = None, ""
         if len(cand) == 8 and cand[0] == "1":
@@ -181,17 +196,49 @@ def load_ocr(name, year, log):
         if note:
             log.append((ref_, "ring", raw, ring, note))
         prev = int(ring)
-        sp = clean_species(r["c1"], log, ref_)
-        sex_raw = re.sub(r"[^A-Za-z]", "", r.get("c2", "")).upper().replace("L", "I")
-        age_raw = re.sub(r"[^A-Za-z]", "", r.get("c3", "")).upper()
-        hour = re.sub(r"[^0-9]", "", (r.get("c4") or "").translate(OCR_DIGIT))
-        date = clean_date(r.get("c5"), year)
+        sp = clean_species(r[L["sp"]], log, ref_)
+        if "sexage" in L:   # e.g. "E J", "IA", "J"
+            letters = re.sub(r"[^A-Za-z]", "", r.get(L["sexage"], "")).upper()
+            sex_raw = "".join(c for c in letters if c in "EI")
+            age_raw = "".join(c for c in letters if c not in "EI")
+        else:
+            sex_raw = re.sub(r"[^A-Za-z]", "", r.get(L["sex"], "")).upper().replace("L", "I")
+            age_raw = re.sub(r"[^A-Za-z]", "", r.get(L["age"], "")).upper()
+        hour = re.sub(r"\.0+$", "", (r.get(L["hour"]) or "").strip())
+        hour = re.sub(r"[^0-9]", "", hour.translate(OCR_DIGIT))
+        date = clean_date(r.get(L["date"]), year)
         if sp == "PUUDUB":
             continue  # ring listed as missing/not used: not a bird (LOG §12)
         series = "x" if len(ring) == 7 and ring[:2] in ("13", "14") else "?"
         out.append(rec("OCR", ref_, ring, sp, SEX.get(sex_raw, "?" + sex_raw),
                        age_code(age_raw), date, hour.lstrip("0") or ("0" if hour else ""),
                        series=series))
+    return out
+
+
+def load_ocr2(name, year, log):
+    """Cleaned 2020 OCR export (vb92aruanne_c): ring, species, sex, hour,
+    xlsx-serial date, 3+3 code, HHMM, EURING age. Already digit-clean."""
+    out = []
+    for r in read_csv(P("data", "interim", name + ".csv")):
+        ring = re.sub(r"\.0+$", "", (r["c0"] or "").strip())
+        if not ring.isdigit():
+            continue
+        ref_ = f"{os.path.basename(name)}#row{r['_row']}"
+        d = (r.get("c4") or "").strip()
+        try:
+            date = (dt.date(1899, 12, 30) + dt.timedelta(int(float(d)))).isoformat()
+        except ValueError:
+            date = "?" + d
+        h = re.sub(r"\.0+$", "", (r.get("c3") or "").strip())
+        sx = (r.get("c2") or "").strip().upper()
+        age = (r.get("c7") or "").strip()
+        sp = clean_species(r["c1"], log, ref_)
+        if sp == "PUUDUB":
+            continue
+        out.append(rec("OCR2", ref_, ring, sp, SEX.get(sx, "?" + sx), age or "2", date,
+                       h if h.isdigit() else "",
+                       series="x" if len(ring) == 7 and ring[:2] in ("13", "14") else "?"))
     return out
 
 
@@ -331,10 +378,10 @@ def resolve(field, vals):
     if not filled:
         return "", "empty"
     if len(distinct) == 1:
-        bad_ocr = any(s == "OCR" and v.startswith("?") for s, v in vals)
+        bad_ocr = any(s in OCRS and v.startswith("?") for s, v in vals)
         return filled[0][1], ("ocr_misread" if bad_ocr else
                               "agree" if len(filled) > 1 else "single")
-    non_ocr = {v for s, v in filled if s != "OCR"}
+    non_ocr = {v for s, v in filled if s not in OCRS}
     if len(non_ocr) == 1:
         # only OCR dissents from (agreeing) original sources: OCR misread
         return non_ocr.pop(), "ocr_misread"
@@ -355,14 +402,38 @@ def main(year):
         a, b = load_dbf(cfg["dbf_acro"], "ACRO"); records += a; recaps += b
     terje, b, has_terje = load_terje(year); recaps += b
     dbf = [r for r in records if r["src"] in ("X", "ACRO")]
+    ocr = []
     if "ocr" in cfg:
-        ocr = rematch_ocr(load_ocr(cfg["ocr"], year, ocr_log), dbf + terje, ocr_log)
-    else:
-        ocr = []
+        ocr = rematch_ocr(load_ocr(*cfg["ocr"][:1], year, ocr_log, cfg["ocr"][1]),
+                          dbf + terje, ocr_log)
+    if "ocr2" in cfg:
+        ocr += rematch_ocr(load_ocr2(cfg["ocr2"], year, ocr_log), dbf + terje, ocr_log)
     terje = rematch_ocr(terje, dbf + ocr, ocr_log)   # Terje typos (e.g. truncated rings)
     records += terje + ocr
     excluded = [r for r in records if r["species"] == "PUUDUB"]
     records = [r for r in records if r["species"] != "PUUDUB"]
+    for lo, hi, to_year, why in cfg.get("move_out", []):
+        moved = [r for r in records if r["ring"].isdigit() and lo <= int(r["ring"]) <= hi]
+        for r in moved:
+            r["reason"] = f"tõstetud aastasse {to_year}: {why}"
+        excluded += moved
+        records = [r for r in records if r not in moved]
+    # OCR rows repeating another season's report (same ring + species in that
+    # season's DBF): the 1992 report re-sent part of earlier data (cover letter)
+    other = {}
+    for fn in os.listdir(P("data", "interim", "dbf_csv")):
+        m_ = re.match(r"(X|ACRO)(\d\d)\.csv$", fn)
+        if m_ and 1900 + int(m_.group(2)) != year:
+            for r in read_csv(P("data", "interim", "dbf_csv", fn)):
+                if r.get("RONG"):
+                    other[(r["RONG"], species(r["LIIK"]))] = 1900 + int(m_.group(2))
+    this_year = {r["ring"] for r in records if r["src"] not in OCRS}
+    rep = [r for r in records if r["src"] in OCRS and r["ring"] not in this_year
+           and (r["ring"], r["species"]) in other]
+    for r in rep:
+        r["reason"] = f"OCR kordab {other[(r['ring'], r['species'])]}. a aruannet (sama rõngas+liik)"
+    excluded += rep
+    records = [r for r in records if r not in rep]
 
     by_ring = collections.defaultdict(list)
     for r in records:
@@ -420,8 +491,9 @@ def main(year):
                [dict(zip(["ref", "field", "raw", "clean", "rule"], x)) for x in ocr_log],
                ["ref", "field", "raw", "clean", "rule"])
     # possible OCR<->DBF pairs that the automatic rules did not merge (manual review)
-    ocr_only = [m for m in merged if m["sources"] == "OCR"]
-    dbf_only = [m for m in merged if "OCR" not in m["sources"]]
+    ocr_only = [m for m in merged if set(m["sources"].split(";")) <= OCRS]
+    # pool: birds confirmed by at least one non-OCR source (DBF or Terje)
+    dbf_only = [m for m in merged if set(m["sources"].split(";")) - OCRS]
     pairs = []
     for o in ocr_only:
         scored = sorted((lev(d["ring"], o["ring"]), d["ring"], d) for d in dbf_only
@@ -450,7 +522,7 @@ def main(year):
     write_rows(os.path.join(out, f"vaibla_{year}_valja_jaetud.csv"),
                [{"ring": r["ring"], "src": r["src"], "ref": r["ref"],
                  "species": r["species"], "date": r["date"],
-                 "pohjus": ("liik 'puudub' (rõngas kirjas, lindu pole)"
+                 "pohjus": r.get("reason") or ("liik 'puudub' (rõngas kirjas, lindu pole)"
                             if r["species"] == "PUUDUB" else
                             "ainult OCR, sama liigi lähedane (lev<=3) DBF/Terje rõngas olemas "
                             "-> tõenäoline OCR-i lugemisviga (vt kontrolli_paarid)")}

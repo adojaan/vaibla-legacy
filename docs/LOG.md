@@ -340,3 +340,50 @@ Koond (kõigi aastate koondtabel) on kokku kirjutatud **välipäevikutest**. Jä
   „päevikus olemas, aruandes puudub“ ja Koondi arv jääb liigi-aasta taseme ainsaks allikaks.
 * Artikli jaoks: aruandeliini täielikkus 1991 = 3 448 / 3 500 = 98,5 %.
 | 2026-12-07 | Koond = välipäevikud; 52 puuduvat lindu 1991 puudusid juba aruandest | §12.8 |
+
+## 13. 1992 (2026-12-07)
+
+### 13.1 Allikad
+| Allikas | Fail | Kirjeid | Märkus |
+|---|---|---|---|
+| X | X92.DBF | 6 196 (5 tühja rida) | kõik liigid; liigiti praktiliselt = Koond |
+| ACRO | ACRO92.DBF | 3 908 | *Acrocephalus*, ilma biomeetriata; ainus ACRARU allikas DBF-ides |
+| TERJE | „1992 terje“ (Põhi / Suured rõngad / Taaspüügid) | ~6 600 | |
+| OCR | „Vaibla iidsed“ → leht „1992 skänn“ | 6 207 andmerida | toores OCR; veerud rõngas, liik, **sugu+vanus ühes veerus**, kell, kuupäev |
+| (OCR2) | `ocrid/vb92aruanne_c` (FineReader 2020, puhastatud) | 6 215 | **ei kasutata**: langeb X92-ga kokku 100 % (kuupäev 99,98 %, kell 100 %) → parandatud DBF-i järgi / DBF-ist tuletatud, mitte sõltumatu. „Sugu“ veerus on tegelikult vanusetäht. |
+| (import) | `ocrid/1992 import` | 6 215 | PlutoF-i impordifail, tehtud vb92aruanne_c-st → tuletis, ei kasutata |
+| (test) | `vaibla92_1.xlsx`, `…readiris.xlsx` | 10 lk | OCR-mootorite katsetus (1 veerg), ei kasutata |
+
+Aruande kaaskiri (lk 1): andmed rõnganumbrite järjekorras, 100 kaupa lehel; *„Kui mõni seeria on poolik — st on kasutatud
+eelmise aasta rõngaste jääki või jäetud lõpust 1993 aastaks…“*; *„Aruanne kattub osaliselt varemsaadetuga“*;
+koodid samad mis 1991 (J = 1a, A = 1a+, E/I = sugu, tühi = LV); *„Kellaaeg on päikeseaeg.“*
+
+### 13.2 Uued reeglid (kehtivad kõigile aastatele)
+* **OCR kordab teise aasta aruannet:** OCR-rõngas, mis on sama liigiga teise aasta DBF-is ja mitte selle aasta
+  sõltumatutes allikates → välja (1992: 83 kirjet, nt CARERY 1494601–14 = 1991. a linnud). 1991-s: 4 kirjet (OCR-i valelugemised, mis juhtumisi
+  langesid kokku 1990/1992 rõngaga — tulemus sama, põhjendus täpsem).
+* **Ainult-OCR kirje paarireegel** laiendatud: võrdlus kõigi DBF/Terje-ga kinnitatud lindudega (mitte ainult nendega, kel OCR puudub).
+* **Aasta ümbertõstmine (`move_out`)**: Terje 1992 lehel 36 lindu rõngastega **1470357–1470392** (aug.) — puuduvad X92-st ja OCR-ist;
+  nende liigijaotus (SAXTRA 11, PANBIA 6, LOCFLU 5, CYASVE 2, ANTTRI 2, MOTFLA 2, PARMAJ 2, LOCNAE, LUSLUS, TROTRO, MOTALB, POEMON, MUSSTR 1)
+  **võrdub täpselt Koondi 1993 arvudega** ja X93 koondtabeliga → tegelikult **1993. a linnud** (Terje 1993 lehel neid ei ole).
+  1992-st välja, lisatakse 1993 töötlemisel. → Kinnitada Kristjaniga.
+* Uus vana kood: PYRPYR → PYRULA.
+
+### 13.3 Tulemus
+* **6 378 lindu** (Koond 6 377; ainus erinevus CARCAR +1 — X92-s ja Terjel 1 ohakalind, Koondis 0), **1 140 taaspüüki**.
+* Kinnitatud ≥2 allikaga: **99,8 %** (ainult X: 5, ainult Terje: 6 — viimased kärbitud suurte rõngastega 7, 8 raudkull, 37, 39 täpikhuik, 53, 54 händkakk).
+* Väljajäetud: 83 OCR-i kordust 1991. a-st, 60 OCR-i valelugemist, 22 „puudub“, 36 tõstetud 1993-sse.
+* Käsitsi kontrolliks 9 välja: 1494643 sugu (X M, Terje F); 1494838–39 Terje aasta 1993/1994 (sisestusviga);
+  1494859–74 ja 1495092 Terje kellaajad rea võrra nihkes (DBF valitud).
+* Terje sisestusvead, mille enamus lahendas: plokid 1450413–17 ja 1450513–17 vahetuses (ACRRIS ↔ PHYLUS), 1470860/61 liigid vahetuses jms.
+
+### 13.4 Allikate täpsus vs X92 (`scripts/20_ocr_accuracy.py 1992`)
+| | liik | sugu | vanus | kuupäev | kell |
+|---|---|---|---|---|---|
+| OCR (1992 skänn), n = 5 851 | 99,76 % | 97,91 % | 96,91 % | 92,91 % | 85,68 % |
+| Terje, n = 6 140 | 99,76 % | 97,48 % | 89,87 %* | 99,56 % | 99,31 % |
+
+\* Terje vanuse „erinevused“ on peamiselt tühi (LV) vs J: Terje jättis J-linnud sageli tühjaks (EMBSCH 234, CYACAE 151) ja vastupidi;
+ühendamine võtab täidetud väärtuse, infot ei kao.
+OCR-i rõnganumbrite parandus: jada-põhine 1 651, DBF-iga sobitus 441.
+| 2026-12-07 | 1992 töödeldud; OCR2 tuvastatud tuletisena; aasta-ümbertõste ja teise aasta korduse reeglid | §13 |
