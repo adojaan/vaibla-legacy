@@ -88,7 +88,7 @@ Lehed „Vanad nimed“, „Lisaliigid“, „Liigid“ – liigikoodide vastavu
 
 Allikate kattuvus rõnganumbri järgi (DBF-id omavahel):
 * VAIBLA90 ⊂ X90 (5 100 ühist; 182 ACRARU suurt rõngast ainult VAIBLA90-s). **X90-l puudub biomeetria 3 503 kirjel, mis VAIBLA90-s olemas** → ühendamisel võtta väljade kaupa.
-* ACRO91 ∩ X91 = 2 111 / 2 178; ACRO92 ∩ X92 = 3 802 / 3 908. **Puuduvad 67 + 106 (ja 1990: 182) on täpselt kõik ACRARU (rookräts) kirjed** — suured rõngad (seeria 40xxx) olid eraldi ja X-failidesse (väikesed rõngad) ei läinud. ACRO-failid on seega ainus digitaalne rookrätsu allikas 1990–92.
+* ACRO91 ∩ X91 = 2 111 / 2 178; ACRO92 ∩ X92 = 3 802 / 3 908. **Puuduvad 67 + 106 (ja 1990: 182) on täpselt kõik ACRARU (rästas-roolind) kirjed** — suured rõngad (seeria 40xxx) olid eraldi ja X-failidesse (väikesed rõngad) ei läinud. ACRO-failid on seega ainus digitaalne rästas-roolinnu allikas 1990–92.
 * SUPER (KOHT=V) = VASUPER; **KOHT=H 7 591 kirjet (1991–1994) on teine püügikoht** — täpsustada (vt küsimused).
 
 ## 5. Andmemudel (siht)
@@ -167,4 +167,69 @@ Miks 1991 esimesena: väikseim aasta, kus on kõik kolm allikatüüpi (DBF ×2, 
 | 2026-12-07 | Koond 1987–1993 liigiarvud loetud | §3.6, §4 |
 | 2026-12-07 | Terje lehtede päised (1989, 1992) | RG-vorming, täiendab DBF-e |
 | 2026-12-07 | Loodud git-repo `vaibla-legacy`; DBF-id → `raw/dbf/` (md5 `raw/dbf.md5`); skriptid `01_dbf_to_csv.py` (lugemine + terviklikkus), `02_dbf_overview.py` (ülevaade, kattuvus) | skriptid korduvad tulemused §3–4 |
-| 2026-12-07 | Täpsustus: X-failidest puuduvad ACRO-kirjed = kõik ACRARU (suured rõngad) | §4 |
+
+| 2026-12-07 | Täpsustus: X-failidest puuduvad ACRO-kirjed = kõik ACRARU (rästas-roolind, suured rõngad) | §4 |
+| 2026-12-07 | SUPER vs VASUPER väljade võrdlus | §11.3 |
+| 2026-12-07 | Uue impordimalli ja 2026 AllData päiste lugemine | §11.5 |
+| 2026-12-07 | Täiendavate allikate leidmine Drive'ist | §11.4 |
+
+## 11. Otsused ja täpsustused (2026-12-07, vestlus Kristjaniga)
+
+### 11.1 Liiginimed
+Eestikeelsed nimed võtta **ainult** koondtabeli lehelt „Koond“ (veerg „Liik / Species“) või EOÜ nimekirjast
+(https://eoy.ee/ET/16/31/eesti-lindude-nimekiri/); mitte kunagi tuletada ega tõlkida ise.
+(Varasemas versioonis oli ACRARU kohta ekslikult välja mõeldud nimi; õige: **rästas-roolind**.)
+
+### 11.2 Häädemeeste (KOHT = H)
+SUPER.DBF-i 7 591 kirjet KOHT=H (1991–1994) on arvatavasti **Häädemeeste** (Kristjani bakalaureusetöö võrdlusmaterjal).
+Mujal neid andmeid ei ole. **Otsus:** Vaibla andmetega mitte segada; korrastada samade reeglitega **eraldi lõppfailiks**.
+
+### 11.3 SUPER vs VASUPER (V-osa) — erinevused on puuduva väärtuse koodid, mitte parandused
+672 kirjel erineb ≥1 väli (1990: 634, 1991: 38). Kõik peale ühe on mustriga „VASUPER-is kood → SUPER-is tühi“:
+`TIIB 0 → tühi` (600), `KAAL 0.0 → tühi` (657), `RASV 9 → tühi` (506).
+Järeldus: **DBF-ides tähendab TIIB=0, KAAL=0.0 ja RASV=9 „ei mõõdetud“**; SUPER-i loomisel puhastati need.
+Sama reegel rakendatakse kõigile DBF-idele. Ainus sisuline erinevus: **40456** (ACRARU, 1990-08-14) KAAL 18.6 → 0.0
+(SUPER-is ilmselt viga; rästas-roolinnu kaal ~30 g, aga 18.6 g on samuti kahtlane → kontrollida paberilt).
+
+Näited kontrolliks:
+
+| Rõngas | Liik | Kuupäev | VASUPER | SUPER |
+|---|---|---|---|---|
+| 40456 | ACRARU | 1990-08-14 | KAAL 18.6 | KAAL 0.0 |
+| 40422 | ACRARU | 1990-08-08 | TIIB 0, KAAL 0.0, RASV 9 | tühjad |
+| 1372192 | ACRSCH | 1990-08-08 | TIIB 0, KAAL 0.0, RASV 9 | tühjad |
+| 1373290 | ACRSCI | 1990-08-01 | TIIB 0, RASV 9 | tühjad (rõngas esineb 2×!) |
+| 1373369 | ACRSCI | 1990-08-08 | KAAL 0.0, RASV 9 | tühjad (esineb 2×) |
+| 1383201 | ACRRIS | 1990-08-08 | KAAL 0.0, RASV 9 | tühjad (esineb 2×) |
+| 1370026 | ACRSCH | 1990-07-16 | KAAL 0.0 | tühi |
+| 1351968 | ACRSCI | 1990-09-18 | TIIB 0, KAAL 0.0 | tühjad |
+
+NB: 1373290, 1373369, 1383201 esinevad VASUPER-is kahel real → kontrollida, kas tegu on taaspüügi või topeltsisestusega.
+
+### 11.4 Täiendavad allikad (leitud Drive'ist)
+* Juurkaustas: **„Vaibla 1987 kõik koos“** (gsheet), **„Vaibla tabel 1987“** (gsheet), „Vaibla linnud 1987-2006.xls“ (ilmselt koondarvud).
+* `ocrid/`: „1992 import“ (gsheet), „vb92aruanne_c.csv“ (gsheet + csv/xlsx/txt), „vaibla92_1.xlsx“, „vaibla92_1readiris.xlsx“, `1991/Vaibla1991_1.xlsx` — OCR-i tulemused juba tabelitena.
+* 1988: seni ainult Terje uussisestus (Kristjan otsib veel).
+
+### 11.5 Sihtvorming
+Uus rõngastusaruande **impordimall** („Rongastusaruande_pohi_20260921_rongastajale“), lehed:
+* **Rõngastused** (33 veergu): Rõngakood:tähed | Rõngakood:numbrid* | Värvirõngad | Täiendavad märgised | Liik* | Sugu | Vanus* | Pesakonna suurus | Staatus | Kuupäev* | Kellaaeg | Rõngastaja | Kaasrõngastaja | Asukoht | laiuskraad* | pikkuskraad* | Kasti/võrgu/pesa nr | Püügimeetod | Seisund | Leiu/püügi tingimused | Meelitusvahendid | Märkused | Mass | Rasvasus | Tiiva pikkus | Saba pikkus | … (biomeetria)
+* **Korduspüügid** (37 veergu): nagu ülal + Uus rõnga kood, Keskus, Kaasrõngastaja 1–3.
+* **Taasleiud**, **Isikud** + klassifikaatorid (`_Liigid`, `_Sugu`, `_Vanus` EURING 0–9/A…, `_Rasvasus` jne).
+* Vaibla aastatabel 2026 „AllData“ (Firebase'ist) kasutab 48 veeru RG-laadset vormingut (sama mis Terje lehed + lisaväljad).
+
+**Väljund:** iga aasta kohta fail impordimalli struktuuriga (Rõngastused + Korduspüügid), lisaks meie oma
+päritoluveerud eraldi lehel/failis (allikad, konfliktid), et mall jääks puhtaks.
+
+### 11.6 Taaspüügid
+**Otsus:** DBF-ide TP1–TP6, VARIA'89 TAASP jms → **eraldi read** lehele „Korduspüügid“.
+Liik, vanus, sugu võetakse põhikirjelt (rõngastamise realt); biomeetriat taaspüügil ei mõõdetud → tühi.
+Kui ühes veerus on mitu kuupäeva/väärtust koos (nt TAASP „25.7“ vms), lüüakse laiali eraldi ridadeks.
+Avatud: kas taaspüügi kellaaeg on teada (ei ole DBF-ides) — jääb tühjaks.
+
+### 11.7 Vanusekoodide teisendus (ettepanek, kinnitada)
+DBF: J → EURING 3 (1. a lind), A → 4 (1a+), P → 1 (pesapoeg)?; E, V, O jt harvad → käsitsi kontroll.
+
+### 11.8 Töökeskkond
+Skriptid on kerged (stdlib, sekundid) → käivitatakse lokaalselt (WSL) või dev90-s. Dev90 on Claude desktop-rakenduses
+salvestatud SSH-ühendusena („Dev90“), seega saab seal käivitada eraldi Claude Code sessiooni sama repo kloonil.
