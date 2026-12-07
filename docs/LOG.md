@@ -227,9 +227,15 @@ Liik, vanus, sugu võetakse põhikirjelt (rõngastamise realt); biomeetriat taas
 Kui ühes veerus on mitu kuupäeva/väärtust koos (nt TAASP „25.7“ vms), lüüakse laiali eraldi ridadeks.
 Avatud: kas taaspüügi kellaaeg on teada (ei ole DBF-ides) — jääb tühjaks.
 
-### 11.7 Vanusekoodide teisendus (ettepanek, kinnitada)
-DBF: J → EURING 3 (1. a lind), A → 4 (1a+), P → 1 (pesapoeg)?; E, V, O jt harvad → käsitsi kontroll.
+### 11.7 Vanusekoodide teisendus
+**Kinnitatud (Kristjan):** A → 4 (1a+), J → 3 (1. a lind), tühi → 2 (lennuvõimeline), P/„pull.“ → 1 (pesapoeg).
+E, V, O jt harvad: lahtine. Hüpotees: X91-s on SUGU veerus E/I (emane/isane) → VAN-veeru E/V võivad olla nihkunud soo-kirjed; VARIA'89 prügimärgid on rikutud baidid. Vaadata uusimast standardifailist ja kirjete kontekstist.
 
 ### 11.8 Töökeskkond
 Skriptid on kerged (stdlib, sekundid) → käivitatakse lokaalselt (WSL) või dev90-s. Dev90 on Claude desktop-rakenduses
 salvestatud SSH-ühendusena („Dev90“), seega saab seal käivitada eraldi Claude Code sessiooni sama repo kloonil.
+
+### 11.9 Puuduvad väärtused ja duplikaadid (kinnitatud)
+* Kui SUPER-is on tühi, on tühi õige. RASV=9 tähendas vanasti „tühi“; samuti TIIB=0 ja KAAL=0.0 → tühi.
+* Tühjad väärtused ei ole konfliktid (täidetud väärtus võidab tühja).
+* Topeltread, mille kõik väljad on identsed → üks kirje, teine ignoreeritakse (logitakse loendina).
