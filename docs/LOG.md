@@ -330,3 +330,13 @@ Allikate kombinatsioonid: X+ACRO+TERJE+OCR 2 082 · X+TERJE+OCR 1 109 · X+TERJE
 TERJE+OCR 25 · OCR 20 (p-seeria 40182–40200 jt; Terje neid ei sisestanud) · X+OCR 8 · ACRO+TERJE 2 · TERJE 2.
 → **99 % lindudest on kinnitatud vähemalt kahe allikaga.**
 | 2026-12-07 | rclone gdrive (read-only); 12 sheeti → raw/sheets (gitist väljas); Terje 1991 kaasatud; OCR-duplikaatide reegel | §12.7 |
+
+### 12.8 Koondi päritolu (Kristjan, 2026-12-07)
+Koond (kõigi aastate koondtabel) on kokku kirjutatud **välipäevikutest**. Järeldused:
+* Koond ja aruanne/DBF on **erineva päritoluga** allikad: Koond = päevikud, X/ACRO DBF + OCR + Terje = rõngastusaruande liin.
+* 1991 aruandeliinist puudub 52 päevikus olevat lindu (peamiselt mitte-x seeriad: kuldnokk, rästad, punarind).
+  Need ei ole kaotatud digiteerimisel, vaid **puudusid juba rõngastuskeskusele saadetud aruandest**.
+* Kirjetasemel saab neid taastada ainult päevikutest (skann/sisestus). Kuni seda pole, märgitakse aasta kokkuvõttes
+  „päevikus olemas, aruandes puudub“ ja Koondi arv jääb liigi-aasta taseme ainsaks allikaks.
+* Artikli jaoks: aruandeliini täielikkus 1991 = 3 448 / 3 500 = 98,5 %.
+| 2026-12-07 | Koond = välipäevikud; 52 puuduvat lindu 1991 puudusid juba aruandest | §12.8 |
