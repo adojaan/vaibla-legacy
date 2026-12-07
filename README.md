@@ -17,6 +17,7 @@ scripts/          töötlusskriptid, nummerdatud käivitusjärjekorras
 data/interim/     genereeritud vahetulemused (gitis ei hoita, tekivad skriptidest)
 data/out/         ühtlustatud väljundid (aastate kaupa)
 docs/LOG.md       uurimisküsimused, inventuur, loogika, tööplaan, tegevuslogi
+docs/KASITSI.md   käsitsi (paberilt) kontrollitavad kohad aastate kaupa
 ```
 
 Skannid ja OCR-projektid (~25 MB+ PDF-e, FineReaderi projektid) jäävad Google Drive'i
@@ -30,6 +31,8 @@ python3 scripts/02_dbf_overview.py data/interim/dbf_csv         # ülevaade, all
 python3 scripts/03_xlsx_to_csv.py raw/ocr/Vaibla1991_1.xlsx data/interim/ocr
 python3 scripts/10_build_year.py 1991                          # ühendamine -> data/out/1991
 python3 scripts/20_ocr_accuracy.py 1991                         # OCR täpsus vs DBF
+python3 scripts/21_check_repeats.py 1992                        # teise aasta korduste väljade võrdlus
+python3 scripts/22_ocr_gaps.py 1991                             # OCR-ist puuduvad rõngaplokid (skannimata lehed)
 ```
 
 Sammud 01–02 vajavad ainult Pythoni standardteeki; edasised sammud `pip install -r requirements.txt`.

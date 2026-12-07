@@ -278,6 +278,8 @@ Aruanne on rõnganumbrite järjekorras, eraldi x, p, h, u ja k seeriad + liigili
   → kas rõnga number on ühel neist vale? Ning ACRO91 1498003 aasta 1909 (sisestusviga, parandatud 1991-ks enamuse järgi).
 
 ### 12.4 OCR-i täpsus võrreldes DBF-iga (artikli jaoks; `scripts/20_ocr_accuracy.py 1991`)
+> **Aegunud, vt §15.** Allolevad numbrid olid moonutatud minu OCR-i jada-reegli veast. Parandatud: kuupäev 96,5 %, kell 98,6 %.
+
 Lindudel, mis on nii X91-s kui OCR-is (n ≈ 3 199):
 
 | Väli | Kokkulangevus |
@@ -359,6 +361,9 @@ eelmise aasta rõngaste jääki või jäetud lõpust 1993 aastaks…“*; *„Ar
 koodid samad mis 1991 (J = 1a, A = 1a+, E/I = sugu, tühi = LV); *„Kellaaeg on päikeseaeg.“*
 
 ### 13.2 Uued reeglid (kehtivad kõigile aastatele)
+> **Parandus, vt §15:** „83 kordust 1991-st“ ja „60 OCR-i valelugemist“ olid minu OCR-i jada-reegli artefaktid.
+> Pärast parandust on mõlemad 0. Kordusreegel jääb koodi alles, aga 1991–1993 ei rakendu.
+
 * **OCR kordab teise aasta aruannet:** OCR-rõngas, mis on sama liigiga teise aasta DBF-is ja mitte selle aasta
   sõltumatutes allikates → välja (1992: 83 kirjet, nt CARERY 1494601–14 = 1991. a linnud). 1991-s: 4 kirjet (OCR-i valelugemised, mis juhtumisi
   langesid kokku 1990/1992 rõngaga — tulemus sama, põhjendus täpsem).
@@ -378,6 +383,8 @@ koodid samad mis 1991 (J = 1a, A = 1a+, E/I = sugu, tühi = LV); *„Kellaaeg on
 * Terje sisestusvead, mille enamus lahendas: plokid 1450413–17 ja 1450513–17 vahetuses (ACRRIS ↔ PHYLUS), 1470860/61 liigid vahetuses jms.
 
 ### 13.4 Allikate täpsus vs X92 (`scripts/20_ocr_accuracy.py 1992`)
+> **OCR-i rida on aegunud, vt §15** (parandatud: liik 100 %, sugu 97,55 %, vanus 99,92 %, kuupäev 99,97 %, kell 99,23 %; n = 5 993).
+
 | | liik | sugu | vanus | kuupäev | kell |
 |---|---|---|---|---|---|
 | OCR (1992 skänn), n = 5 851 | 99,76 % | 97,91 % | 96,91 % | 92,91 % | 85,68 % |
@@ -387,3 +394,98 @@ koodid samad mis 1991 (J = 1a, A = 1a+, E/I = sugu, tühi = LV); *„Kellaaeg on
 ühendamine võtab täidetud väärtuse, infot ei kao.
 OCR-i rõnganumbrite parandus: jada-põhine 1 651, DBF-iga sobitus 441.
 | 2026-12-07 | 1992 töödeldud; OCR2 tuvastatud tuletisena; aasta-ümbertõste ja teise aasta korduse reeglid | §13 |
+
+## 14. 1993 (2026-12-07)
+
+### 14.1 Allikad
+* **Terje 1993** („Põhi“ 944 rida + „Suured rõngad“) on **ainus kirjetasemel allikas**. X93.DBF on ainult liigiti koondtabel
+  (982 + 4 „puudub“), OCR-i 1993 kohta pole.
+* Lisaks on 36 lindu Terje 1992 lehelt (1470357–1470392, §13.2), Kristjan kinnitas („Jah, 1993“). Seadistus `move_in`,
+  kuupäev 1992-… → 1993-…, logis.
+
+### 14.2 Terje lohistamisega täitmise viga (uus reegel, kehtib kõigile aastatele)
+Terje lehtedel on kuupäevaplokke, kus päev ja kuu on õiged, aga aasta kasvab iga reaga (1993 → 1994 → … → 2002).
+See on tabelarvutuse lohistamisega täitmise artefakt. Reegel: Terje aasta-*Y* lehel parandatakse kuupäev, mille aasta on
+vahemikus (*Y*, *Y*+15], aastaks *Y*, kui jada algab realt, mille päev ja kuu on samad mis eelmisel real. Kogu valeaastaga jada
+parandatakse, kuni aasta jälle õige on. 1993-s parandati 24 rida, 1992-s 25 rida (sh varasem `needs_review` 1494838–39).
+Kõik parandused on failis `ocr_parandused.csv`, reegel „drag-fill year increment“.
+
+### 14.3 Väiksemad parsimisparandused Terje lehtedel
+* Täistunnid xlsx-ist kujul „10.0“ normaliseeritakse („10“). Varem tekitas see 1992-s ~80 võltskonflikti.
+* Päeva murdosa (0.4166…) teisendatakse endiselt kellaajaks. Väärtusi „0“ ja „1“ ei tõlgendata enam murdosana (0 h / 1 h).
+
+### 14.4 Terje liigikoodi sisestusvead
+Terje kood, mida pole teadaolevate koodide hulgas, viiakse lähima teadaoleva koodini (lev ≤ 2, logis). Ainus juhtum: „Mos str“
+→ MUSSTR (1470380, üks 36-st ümbertõstetud linnust). Koond 1993 MUSSTR = 1, seega klapib.
+
+### 14.5 Üks rõngas kahel linnul
+Kui algne DBF (X või ACRO) sisaldab sama rõngast kahel real eri liikidega, on väljundis **kaks lindu** märkusega
+„SAMA RÕNGAS KAHEL LINNUL“ ja konfliktifailis `needs_review`. Varem jäi üks neist enamusotsusega välja.
+Terje üksi seda ei käivita, sest tema plokivahetused (1992: 1450413–17 ACRRIS ↔ PHYLUS) on sisestusvead ja enamus lahendab need.
+1991: rõngas 1470232 (FICHYP + SYLBOR, kõigis allikates, ka paberil). → KASITSI 91-2.
+
+### 14.6 Tulemus
+* **1001 lindu** (Koond 1000), taaspüüke 0 (Terje 1993 lehel taaspüükide lehte pole).
+* Liigiti erinevused Koondist: ACRRIS +2, PHYCOL +2, ACRSCI +1, ACRSCH −1, PHYLUS −2, ERIRUB −1. Ilmselt Terje liigivead
+  roolindude ja lehelindude vahel. Teist kirjetasemel allikat pole, seega jäävad need käsitsi kontrolliks (KASITSI 93-1).
+* 1 `needs_review`: 1496958 ERIRUB kahe kuupäevaga (21.08 / 29.08), Koondis 2 punarinda (KASITSI 93-2).
+
+## 15. Parandus: OCR-i rõnganumbri jada-reegli viga (2026-12-07)
+
+**Leid.** Kristjani küsimus („kas varemsaadetuga kattuvate ridade andmed on samad?“) viis kontrollini
+`scripts/21_check_repeats.py`. Ükski 83-st „1991. a kordusest“ ei olnud identne: kuupäevad erinesid kõigil.
+Põhjus oli **minu puhastusreeglis**. „Jada-tuletus“ (oodatud = eelmine + 1, kui loetud number on ≤2 märgi kaugusel)
+rakendus ka ploki piiril, kus paberil on tühi rida ja rõngaste jadas hüpe (1494600 → tühi rida → 1494615). Loetud 1494615 tehti
+1494601-ks ja kogu järgmine plokk nihkus. Selle tagajärjel:
+* nihkunud OCR-read langesid kokku teise aasta rõngastega („83 kordust“);
+* teised said vale linnu kuupäeva/kella („60 OCR-i valelugemist“, sajad `ocr_misread`-konfliktid);
+* OCR-i täpsus tundus kuupäeva ja kella osas kehv (92 % / 86 %).
+
+**Parandus** (`load_ocr`):
+1. tühi rida OCR-tabelis = ploki piir, jada ei jätku üle selle;
+2. loetud numbrit ei asendata oodatavaga, kui järgmine rida loeb `loetud + 1` (loetud number alustab oma jada, see on hüpe, mitte viga);
+3. lahtris tühikuga eraldatud võõrmärk („1495420 l“, „l 1470010“) ei ole rõnga osa: võetakse ainus vähemalt 4-kohaline osa;
+4. rida, mille liigikood jääb lahendamata, on OCR-i prügi ja jäetakse logiga välja. Varem tekitas 1991-s rida „14Q^41Q PMV1 11R“
+   (paberil 1495419 PHYLUS) võltslinnu 140410.
+
+**Mõju:**
+
+| | enne | pärast |
+|---|---|---|
+| 1991 linde | 3 448 | 3 446 (võltslind 140410 läks välja, 1470232 on nüüd 2 lindu) |
+| 1991 väljakonflikte | 473 | 233 |
+| 1991 OCR vs X: kuupäev / kell | 92,0 % / 81,4 % | **96,5 % / 98,6 %** |
+| 1992 väljakonflikte / `needs_review` | 1 546 / 9 | **105 / 1** |
+| 1992 „OCR kordab 1991“ / „OCR-i valelugemine“ | 83 / 60 | **0 / 0** |
+| 1992 OCR vs X: kuupäev / kell / vanus | 92,9 / 85,7 / 96,9 % | **99,97 / 99,23 / 99,92 %** |
+| OCR-i rõngaste jada-tuletusi (1991 / 1992) | 462 / 1 651 | 169 / 3 |
+
+**Järeldus artikli jaoks:** OCR-i kvaliteet (FineReader, 1991–1992 trükitud aruanded) on **väga hea** (≥ 96,5 % kõigil väljadel,
+1992-s ≥ 97,5 %). Varasemad madalad numbrid tulid järeltöötluse veast. Õppetund: heuristiline järeltöötlus peab
+arvestama paberi struktuuri (plokid, tühjad read) ja iga reegli mõju tuleb mõõta eraldi sõltumatu allika vastu.
+
+**1991 puuduvad linnud** (§12.8 „52“ → nüüd **54**, sest võltslind läks välja ja SYLBOR-i topeltrõngas arvestati ümber)
+on liigiti KASITSI.md-s (91-1). Kõik 72 skannitud lehekülge on OCR-tabelis olemas. Suurte rõngaste leht (viimane) on
+läbi vaadatud: sellel on 30 lindu ja puuduvad kuldnokad/rästad ei ole paberaruandes. Skannidest puuduvad aga mõned x-seeria
+lehed (KASITSI 91-5). 1991 OCR-tabelis on leht 1494201–250 kaks korda (36 identset rida, jäetakse välja reegli §11.9 järgi).
+
+Uued abiskriptid: `scripts/21_check_repeats.py <aasta>` (teise aasta korduste väljade võrdlus),
+`scripts/22_ocr_gaps.py <aasta>` (OCR-ist puuduvad rõngaplokid = skannimata lehed). Uus väljund `vaibla_<aasta>_duplikaadid.csv`.
+
+## 16. Kellaaeg: päikese-/vööndiaeg vs tänapäevane suveaeg (lahtine)
+
+Kristjan (2026-12-07): 1992 kaaskirja „päikeseaeg“ = päikese- ehk vööndiaeg, ilmselt tunniajase nihkega praeguse suveajaga,
+sest tollal kella ei keeratud. Samas võis veel kehtida Moskva aeg. **Kõigi aastate kellaajad tuleb viia ühtsele alusele**,
+et rände dünaamikat (ööpäevane püügirütm, aastatevahelised võrdlused) saaks võrrelda.
+
+Seni: **kellaaegu ei teisendata**. Väljundis on kell nii, nagu allikas. Teisendus tehakse hiljem eraldi veeruna,
+kui iga aasta ajasüsteem on kindel. Kontrollida tuleb (allikaga, mitte mälu järgi):
+* millal läks Eesti NSV Moskva ajalt (UTC+3, suvel UTC+4) üle Ida-Euroopa ajale (UTC+2/+3). Arvatavasti 1989. a kevadel;
+* kas Vaiblas kirjutati tegelikult vööndiaega (UTC+2), kohalikku päikeseaega (26,075° E ≈ UTC+1:44) või kehtivat ametlikku aega;
+* aastad, mil Eestis suveaega ei kasutatud (arvatavasti 2000–2001, oluline 2001–2008 andmete jaoks);
+* mida ütlevad 1987–1991 kaaskirjad ja päevikud.
+→ KASITSI Ü1.
+
+| 2026-12-07 | 1993 töödeldud (Terje + 36 ümbertõstetud) | §14 |
+| 2026-12-07 | OCR-i jada-reegli viga leitud ja parandatud; 1991–1992 uuesti; OCR-i täpsus ümber arvutatud | §15 |
+| 2026-12-07 | Käsitsi kontrolli nimekiri `docs/KASITSI.md`; kellaaja küsimus | §16 |
