@@ -11,7 +11,7 @@ Kogu metoodika, leiud, otsused ja tegevuslogi: **[docs/LOG.md](docs/LOG.md)**.
 
 ```
 raw/ocr/          OCR-i tabelid (FineReaderi xlsx), muutmata
-ref/              koodiraamatud (liigid vana->uus, vanus, sugu) ja Koondi arvud 1987-1993
+ref/              koodiraamatud (liigid vana->uus, vanus, sugu) ja Koondi arvud 1987-1993, 2001-2008
 raw/dbf/          algsed DBF-id muutmata kujul (md5: raw/dbf.md5); "- Copy" duplikaadid välja jäetud
 scripts/          töötlusskriptid, nummerdatud käivitusjärjekorras
 data/interim/     genereeritud vahetulemused (gitis ei hoita, tekivad skriptidest)
@@ -29,6 +29,8 @@ Skannid ja OCR-projektid (~25 MB+ PDF-e, FineReaderi projektid) jäävad Google 
 python3 scripts/01_dbf_to_csv.py raw/dbf data/interim/dbf_csv   # lugemine + terviklikkuse raport
 python3 scripts/02_dbf_overview.py data/interim/dbf_csv         # ülevaade, allikate kattuvus
 python3 scripts/03_xlsx_to_csv.py raw/ocr/Vaibla1991_1.xlsx data/interim/ocr
+# 2001-2008: raw/xls2000/*.xls (Drive 2000d, gitist väljas) -> Excelis xlsx-iks -> data/interim/xlsx2000
+for f in data/interim/xlsx2000/*.xlsx; do python3 scripts/03_xlsx_to_csv.py "$f" data/interim/xls2000_csv; done
 python3 scripts/10_build_year.py 1991                          # ühendamine -> data/out/1991
 # aastad järjest 1987 ... 1993: taaspüükide rõngastust otsitakse varasemate aastate väljundist
 python3 scripts/20_ocr_accuracy.py 1991                         # OCR täpsus vs DBF

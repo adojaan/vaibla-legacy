@@ -564,7 +564,7 @@ väljundites **ei esine ühtegi varasema aasta rõngast uue rõngastusena**. Ain
 * **„Vaibla 1987 kõik koos“** (`ocrid/acroproject87/`, leht Sheet1): 1987. a *Acrocephalus*-projekti aruande tabel,
   1 128 rida. Veerud: Rõnga nr | Liik (vana kood, nt ACRSCH, SYLCOM) | Vanus (1a+, 1a, lv) | Sugu (emane, isane) |
   Kuupäev (xlsx seerianumber) | Kell (päeva murdosa) | Taaspüügid ja märkused. Suured rõngad on kujul „H-181053“.
-  Uus laadija `load_tab87`, allika tähis **TAB** (prioriteet X > ACRO > TERJE > TAB > OCR2 > OCR).
+  Uus laadija `load_tab` (algul `load_tab87`), allika tähis **TAB** (prioriteet X > ACRO > TERJE > TAB > OCR2 > OCR).
 * **Terje 1987** (Leht1) ja **„Vaibla tabel 1987“** (leht „Koond (kõik)“, tänapäevase aastatöövihiku mall) sisaldavad
   **samu 1 128 rõngast samas järjekorras**. Need on „kõik koos“ tabeli koopiad, mitte sõltumatud sisestused:
   rõngad 1 128 = 1 128, liik 1 125 (3 erinevust on ainult koodi uuendus: SAXRUB → sax tra ×2, PARCRI → lop cri),
@@ -625,3 +625,45 @@ vaid taaspüük (rida liigub korduspüükidesse, märgitud `needs_review`). Ainu
 * `kokkuvote.csv` ja `konfliktid.csv`: uus veerg TAB (1989–1993 tühi).
 
 | 2026-12-07 | 1987 („kõik koos“ tabel, Terje = koopia) ja 1988 (Terje) töödeldud; seeriatähed; ühe allika reegel; taaspüükide varasema aasta otsing | §20–21 |
+
+## 22. 2001–2008 (2026-12-08)
+
+### 22.1 Allikad
+* Drive `orn/Vaibla/vanad/2000d`: 8 xls-faili (2001 „Vaibla2001kõikviimane“, 2002–2004 „kõik koos“, 2005–2008
+  „rõngastusaruanne“). Toorfailid `raw/xls2000/` (gitist väljas, nagu `raw/sheets/`); Excel (makrod keelatud) → xlsx
+  `data/interim/xlsx2000/` → samm 03 → `data/interim/xls2000_csv/`.
+* Kõigil sama „kõik koos“ vorming nagu 1987 tabelil: Rõnga nr | Liik | Vanus | Sugu | Kuupäev | Kell | Taaspüügid
+  [ja märkused] (2001 lisaks Märkused; 2007 veerud teises järjekorras). Laadija `load_tab` (1987 laadija üldistus,
+  veerud päise nime järgi), allika tähis TAB, `one_source`.
+* Koond 2001–2008 → `ref/koond_2001_2008.csv` („Vaibla püügiarvud 1987–2026“, leht Koond; 1987–1993 veerud
+  võrdlesin olemasoleva `ref/koond_1987_1993.csv`-ga: 0 erinevust).
+
+### 22.2 Tulemus: tabel = Koond
+| Aasta | Linde | Koond | Taaspüüke (sama hooaeg) | Kuud |
+|---|---|---|---|---|
+| 2001 | 4 600 | 4 600 | 563 | VII–X |
+| 2002 | 5 992 | 5 992 | 1 079 | VII–X |
+| 2003 | 466 | 466 | 59 | VII–VIII |
+| 2004 | 3 761 | 3 761 | 733 | VII–VIII |
+| 2005 | 3 618 | 3 618 | 414 | VII–VIII |
+| 2006 | 4 403 | 4 403 | 661 | VII–VIII |
+| 2007 | 3 691 | 3 691 | 460 | VII–VIII |
+| 2008 | 2 968 | 2 968 | 531 | VII–VIII |
+
+Koguarv klapib iga aasta täpselt; liigiti erineb ainult 2001 POEMON/POEPAL ja 2002 ACRRIS/ACRSCI ühe linnu võrra
+(KASITSI 00-1). Järeldus: **2001–2008 Koond on loetud nendest samadest tabelitest** (erinevalt 1987–1993, kus Koond
+tuli päevikutest ja aruandeliinis on lünki). Taaspüügid on ainult hooaja sees (taaspüügiveerust).
+
+### 22.3 Reeglid ja parandused
+* Rõngas koos seeriatähega: „P-43775“, „U473415“, „MH 21343“, „VA 07701“ → täht veergu „Rõngakood:tähed“.
+  Seeriad: 2001–2004 7-kohaline x (1990ndate jäägid) + P/H/U/T/R/MH; XB alates 2003; V 2005; VA 2006–2008; XC, PA 2007–2008.
+* Pole lind → välja (`valja_jaetud.csv`): „kadunud“ 8 (2001), „katki“ 11 (2002) + 1 (2004), nahkhiir „suurkõrv“ 1 (2001).
+* Vanad koodid: CARFLA → ACAFLA, HIRRUSXDELURB / DELXHIR → HIRDEL (hübriid), PORANA → PORPOR; vanus `pull`/`pull.` → 1.
+* **Taaspüügiveerg** (`recapture_dates`): „24.7.,25.7.“, „24.7;25.7“, „22. ja 23.08.“ (päev saab kuu järgmiselt
+  kuupäevalt), „20.07.03.“, xlsx seerianumbrid; muu tekst („haudelaik“, „üks pesakond 3/3“, „ssp europaeus“) → Märkused.
+* 2007 soo veerus olevad märkused → Märkused.
+* **2005 vale aasta:** 23 rida kuupäevaga 2006/2007, päev ja kuu sobivad rõngajärjekorda → hooaja aasta (KASITSI 00-2).
+* Aastatevaheline kontroll 1987–2008: uus kordus ainult 1471729 (1993 ACRSCI / 2001 ACRDUM, KASITSI 00-3); 32001
+  (1988 P / 2007 VA) on eri seeriad.
+
+| 2026-12-08 | 2001–2008 töödeldud (8 tabelit, = Koond); Koond 2001–2008 ref; üldine tabelilaadija ja taaspüügiveeru parser | §22 |

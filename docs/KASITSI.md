@@ -13,6 +13,7 @@ Masina täisnimekirjad: `data/out/<aasta>/vaibla_<aasta>_konfliktid.csv` (veerg 
 | Ü3 | Rõngastajate nimed (malli väli „Rõngastaja“). | päevikud / Kristjan | lahtine |
 | Ü4 | **Lühikesed rõnganumbrid ilma seeriatäheta** Terje „suurte rõngaste“ lehtedel. 1989 punaselg-õgijad 51–69 (Kristjan: õgijad olid P-rõngastega). 1990 kanakull 52, 1992 händkakk 53, 54, raudkull 7, 8, täpikhuik 37, 39, 1991 sinikael-part 27303, raudkull 473406 jt. Samad numbrid kordusid eri aastatel eri liikidel, seega on need eri seeriad. Täht ja täispikk rõngakood tuleb leida mujalt. Lisaks: H 43729–43750 on 1988 rästad/rähn (H-täht Terjel) ja 1992 rästas-roolinnud ilma täheta (ilmselt P). | P-seeria nimekiri / päevik | lahtine |
 | Ü5 | Koond = ainult rõngastused (Kristjan, 2026-12-07). Kontrollitud 1987–1993: varasema aasta lind (sama number, täht ja liik) uue rõngastusena oli ainult **985187** (88-9, parandatud reegliga, LOG §21.4). Ülejäänud aastatevahelised kordused on eri linnud: Ü4 lühikesed numbrid, 91-6, 88-8. | — | kontrollitud |
+| Ü6 | **Taaspüük enne rõngastust** (kuupäevaviga ühes kahest): 1989 1123607, 1132392, 1132896; 1990 1384998, 1384999; 1991 1497026 (aasta 1919); 1992 1491717; 2004 XB 06571. Leitud väljundite võrdlusest (taaspüügi kuupäev < rõngastuse kuupäev). | paber | lahtine |
 
 ## 1991
 
@@ -87,3 +88,17 @@ Masina täisnimekirjad: `data/out/<aasta>/vaibla_<aasta>_konfliktid.csv` (veerg 
 | 87-2 | Tabeli lehe 2 veerg **„Vana kokkuvõte“** (vana aruande kokkuvõte) annab 1 131 lindu, nimekiri 1 128. Vana kokkuvõttes on rohkem: ACRDUM +1, ACRSCI +1, CARERY +2, CURCUR +1, FICPAR +1 (need klapivad Koondiga), vähem: EMBSCH −1, SYLATR −1, APUAPU −1. Need ~5 lindu olid paberaruandes, aga tabelisse ei jõudnud. | acroproject87 lehepildid / paberaruanne 1987 | lahtine |
 | 87-3 | 1085471 PHYCOL: 04.08 (1a+) ja 05.08 (lv) → teine rida tehtud taaspüügiks. | paber 1987 | lahtine |
 | 87-4 | 1987 suurtel rõngastel pole tabelis tähte (v.a „H-181053“, „H-186101…“). P 22054 ACRARU on 1987 tabelis ilma täheta ja 1988 taaspüügil P-tähega → 1987 lühikesed ACRARU numbrid on ilmselt P-seeria (vt Ü2, Ü4). | — | info |
+
+## 2001–2008
+
+Allikaks on iga aasta „kõik koos“ / rõngastusaruande tabel (Drive `2000d`). Koond 2001–2008 on loetud samadest tabelitest, seega lindude arv klapib Koondiga täpselt (LOG §22).
+
+| # | Küsimus | Kus vaadata | Staatus |
+|---|---|---|---|
+| 00-1 | **Liigivahetus ühe linnu võrra Koondi ja tabeli vahel:** 2001 põhjatihane POEMON 47 (Koond 48) ja sootihane POEPAL 9 (Koond 8); 2002 soo-roolind ACRRIS 397 (398) ja tiigi-roolind ACRSCI 602 (601). Üks lind on tabelis ja Koondis eri liigina. Kumb on õige? | päevik 2001, 2002 | lahtine |
+| 00-2 | **2005 tabelis vale aasta:** 1979557–1979567 ACRSCH kuupäevaga 10.08.2007 ja V82406–V82417 ACRRIS kuupäevaga 09.–10.08.2006. Päev ja kuu sobivad rõngajärjekorda, aasta lisas ilmselt Excel hilisemal ümbertippimisel. Parandatud automaatselt 2005-ks (`ocr_parandused.csv`). | — | parandatud |
+| 00-3 | **1471729:** 1993 ACRSCI (30.08.1993) ja 2001 ACRDUM (15.07.2001). 2001 kasutati 1990ndate x-rõngaste jääke, seega üks number on vale. | päevik 1993, 2001 | lahtine |
+| 00-4 | Välja jäetud (mitte linnud): 2001 „kadunud“ rõngad 8 (P-43775, 1462645, 1470524, 1493550, 1493901, 1496987, 1499984, 1553021), 2002 „katki“ 11, 2004 „katki“ 1, 2001 nahkhiir „suurkõrv“ 1. Koond neid ei loe. | — | info |
+| 00-5 | 2007 soo veerus on märkused („DELURB x HIRRUS“ 2×, „ühel jalal jookse ja varbad puudu“). Need on viidud veergu Märkused. Hübriidid on Koondis HIRDEL. | — | info |
+| 00-6 | Vanad koodid: CARFLA → ACAFLA (urvalind, 2001: 25 = 25), HIRRUSXDELURB ja DELXHIR → HIRDEL, PORANA → PORPOR (2005, trükiviga). 2001 märkus „1 kahest ilmselt HIPICT“ (2 lindu) on viidud Märkustesse, liiki ei muudetud. | — | info |
+| 00-7 | 2004 XB 06571: taaspüük 24.08.2004 on varasem kui rõngastus. | tabel 2004 | lahtine |
