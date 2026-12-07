@@ -196,9 +196,23 @@ def load_ocr(name, year, log):
 
 
 def rematch_ocr(ocr, dbf, log):
-    """An OCR ring absent from the DBFs is most likely a misread. If exactly one
-    DBF ring with the same species and date lies within edit distance 2, and
-    that DBF ring was not itself read by OCR, the OCR row is assigned to it."""
+    """A ring of a secondary source (OCR or Terje) absent from the reference pool
+    `dbf` is most likely a misread/typo. If exactly one pool ring with the same
+    species and date is the unique closest within edit distance 2 (or the ring
+    is a suffix of exactly one such pool ring), and that pool ring was not itself
+    present in this source, the row is assigned to it. Logged per row."""
+    src_rings = {r["ring"] for r in ocr}
+    for r in ocr:
+        if r["ring"] in {x["ring"] for x in dbf}:
+            continue
+        pool = {x["ring"] for x in dbf if x["species"] == r["species"]
+                and x["date"] == r["date"] and x["ring"] not in src_rings}
+        suf = [c for c in pool if len(r["ring"]) < len(c) and c.endswith(r["ring"])]
+        if len(suf) == 1 and len(r["ring"]) <= 3:
+            log.append((r["ref"], "ring", r["ring"], suf[0],
+                        "truncated ring: unique suffix match by species+date"))
+            src_rings.add(suf[0])
+            r["ring"] = suf[0]
     dbf_rings = {r["ring"] for r in dbf}
     by_key = collections.defaultdict(set)
     for r in dbf:
@@ -229,26 +243,60 @@ def rematch_ocr(ocr, dbf, log):
 
 
 # ---------------------------------------------------------------- Terje
+def read_sheet_csv(path):
+    """CSV from step 03 (columns _row,c0..): first non-empty row is the header."""
+    rows = read_csv(path)
+    rows = [r for r in rows if any(v for k, v in r.items() if k != "_row")]
+    if not rows:
+        return []
+    cols = [k for k in rows[0] if k != "_row"]
+    header = [rows[0][c].strip() for c in cols]
+    return [dict({h: r[c] for h, c in zip(header, cols) if h}, _row=r["_row"])
+            for r in rows[1:]]
+
+
+def terje_age(v):
+    """Terje used EURING codes, but some rows kept the report's letter (e.g. V)."""
+    v = (v or "").strip().upper()
+    if not v:
+        return "2"
+    return AGE.get(v, v) if v.isalpha() else v
+
+
 def load_terje(year):
+    """Terje's re-keyed sheets, exported by scripts/00_fetch_sheets.sh and
+    converted by step 03 into data/interim/sheets/terje_<year>__<tab>.csv."""
     out, recaps = [], []
-    base = P("raw", "terje")
+    base = P("data", "interim", "sheets")
     if not os.path.isdir(base):
         return out, recaps, False
     found = False
+    prefix = f"terje_{year}__"
     for fn in sorted(os.listdir(base)):
-        if not fn.startswith(f"{year}__") or not fn.endswith(".csv"):
+        if not fn.startswith(prefix) or not fn.endswith(".csv"):
             continue
         found = True
-        sheet = fn[len(f"{year}__"):-4]
-        for i, r in enumerate(read_csv(os.path.join(base, fn)), 2):
+        sheet = fn[len(prefix):-4]
+        for r in read_sheet_csv(os.path.join(base, fn)):
+            i = r["_row"]
+            for k in ("Rõngakood:numbrid", "Vanus", "Rasvasus"):   # xlsx floats "2.0"
+                if re.fullmatch(r"\d+\.0+", (r.get(k) or "").strip()):
+                    r[k] = r[k].strip().split(".")[0]
             ring = (r.get("Rõngakood:numbrid") or "").strip()
             if not ring:
                 continue
             d = (r.get("Kuupäev") or "").strip()
             try:
-                date = dt.datetime.strptime(d, "%d.%m.%Y").date().isoformat()
+                if re.fullmatch(r"\d+(\.0+)?", d):   # xlsx serial date
+                    date = (dt.date(1899, 12, 30) + dt.timedelta(int(float(d)))).isoformat()
+                else:
+                    date = dt.datetime.strptime(d, "%d.%m.%Y").date().isoformat()
             except ValueError:
                 date = "?" + d
+            t = (r.get("Kellaaeg") or "").strip()
+            if re.fullmatch(r"0?\.\d+|0|1", t):       # xlsx time as day fraction
+                mins = round(float(t) * 24 * 60)
+                r["Kellaaeg"] = f"{mins // 60}:{mins % 60:02d}"
             ref_ = f"terje{year}/{sheet}#row{i}"
             if "taasp" in sheet.lower():
                 recaps.append(dict(src="TERJE", ref=ref_, ring=ring, date=date))
@@ -257,7 +305,7 @@ def load_terje(year):
             sx = (r.get("Sugu") or "").strip().upper()
             out.append(rec("TERJE", ref_, ring, r.get("Liik", ""),
                            SEX.get(sx, sx if sx in ("F", "M", "U") else "?" + sx),
-                           (r.get("Vanus") or "").strip() or "2", date,
+                           terje_age(r.get("Vanus")), date,
                            h.lstrip("0") or ("0" if h else ""),
                            num(r.get("Tiiva pikkus")), num(r.get("Mass")),
                            (r.get("Rasvasus") or "").strip()))
@@ -305,12 +353,16 @@ def main(year):
         a, b = load_dbf(cfg["dbf_x"], "X"); records += a; recaps += b
     if "dbf_acro" in cfg:
         a, b = load_dbf(cfg["dbf_acro"], "ACRO"); records += a; recaps += b
+    terje, b, has_terje = load_terje(year); recaps += b
+    dbf = [r for r in records if r["src"] in ("X", "ACRO")]
     if "ocr" in cfg:
-        records += rematch_ocr(load_ocr(cfg["ocr"], year, ocr_log),
-                               [r for r in records if r["src"] in ("X", "ACRO")], ocr_log)
+        ocr = rematch_ocr(load_ocr(cfg["ocr"], year, ocr_log), dbf + terje, ocr_log)
+    else:
+        ocr = []
+    terje = rematch_ocr(terje, dbf + ocr, ocr_log)   # Terje typos (e.g. truncated rings)
+    records += terje + ocr
     excluded = [r for r in records if r["species"] == "PUUDUB"]
     records = [r for r in records if r["species"] != "PUUDUB"]
-    a, b, has_terje = load_terje(year); records += a; recaps += b
 
     by_ring = collections.defaultdict(list)
     for r in records:
@@ -367,10 +419,6 @@ def main(year):
     write_rows(os.path.join(out, f"vaibla_{year}_ocr_parandused.csv"),
                [dict(zip(["ref", "field", "raw", "clean", "rule"], x)) for x in ocr_log],
                ["ref", "field", "raw", "clean", "rule"])
-    write_rows(os.path.join(out, f"vaibla_{year}_valja_jaetud.csv"),
-               [{"ring": r["ring"], "src": r["src"], "ref": r["ref"],
-                 "pohjus": "liik 'puudub' (rõngas kirjas, lindu pole)", "date": r["date"]}
-                for r in excluded])
     # possible OCR<->DBF pairs that the automatic rules did not merge (manual review)
     ocr_only = [m for m in merged if m["sources"] == "OCR"]
     dbf_only = [m for m in merged if "OCR" not in m["sources"]]
@@ -387,7 +435,27 @@ def main(year):
     write_rows(os.path.join(out, f"vaibla_{year}_kontrolli_paarid.csv"), pairs,
                ["ocr_ring", "dbf_ring", "species", "ocr_date", "dbf_date", "ring_lev",
                 "dbf_sources"])
-    summary(out, year, merged, records)
+    # OCR-only x-series ring that has a near pair among rings confirmed by the
+    # independent sources -> probable OCR misread duplicate (LOG §12.7)
+    if has_terje:
+        paired = {p["ocr_ring"] for p in pairs}
+        drop = {m["ring"] for m in ocr_only
+                if m["ring"] in paired}
+        for m in merged:
+            if m["ring"] in drop:
+                excluded.append({"ring": m["ring"], "src": "OCR", "ref": m["refs"],
+                                 "species": m["species"], "date": m["date"]})
+        merged = [m for m in merged if m["ring"] not in drop]
+        write_template(out, year, merged, recap_rows)
+    write_rows(os.path.join(out, f"vaibla_{year}_valja_jaetud.csv"),
+               [{"ring": r["ring"], "src": r["src"], "ref": r["ref"],
+                 "species": r["species"], "date": r["date"],
+                 "pohjus": ("liik 'puudub' (rõngas kirjas, lindu pole)"
+                            if r["species"] == "PUUDUB" else
+                            "ainult OCR, sama liigi lähedane (lev<=3) DBF/Terje rõngas olemas "
+                            "-> tõenäoline OCR-i lugemisviga (vt kontrolli_paarid)")}
+                for r in excluded], ["ring", "species", "date", "src", "ref", "pohjus"])
+    summary(out, year, merged, [r for r in records if r["ring"] in {m["ring"] for m in merged}])
     print(f"{year}: {len(records)} source rows -> {len(merged)} birds, "
           f"{len(recap_rows)} recaptures, {len(conflicts)} field conflicts "
           f"({sum(c['status'] == 'needs_review' for c in conflicts)} need review), "

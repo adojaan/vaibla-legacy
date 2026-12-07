@@ -301,3 +301,32 @@ Järeldus: OCR on liigi ja koodide osas usaldusväärne, kuupäeva/kella osas mi
 2. Kristjan: 1470232; CYACAE/PHYLUS paarid; mitte-x seeriate vanad tähed (p, h, u, k → millised rõngad?).
 3. Rõngastaja nimed (malli väli) — kas on teada?
 | 2026-12-07 | 1991 pilootaasta: skriptid 03, 10, 20; ref/-tabelid; väljund data/out/1991 | §12 |
+
+### 12.7 Terje 1991 kaasamine (2026-12-07, õhtu)
+Lehed eksporditi rclone'iga ID järgi xlsx-ina (`scripts/00_fetch_sheets.sh` → `raw/sheets/`, 12 tabelit; ei ole gitis —
+taastatakse skriptiga). rclone'i jagatud API-võti on päringulimiidiga, kaustapuu läbimine liiga aeglane → ID-põhine eksport.
+CSV-ks `scripts/04_sheets_to_csv.sh`. Terje 1991: „põhi“ 3 877 rida, „Suured rõngad“ (ACRARU), „Taaspüügid“.
+
+**Peamine leid: Terje sisestus on tehtud samast trükitud aruandest** (samad lüngad): Terje liigiarvud langevad kokku
+X91/OCR-iga ka seal, kus Koond on suurem (STUVUL 11 vs 22, TURMER 3 vs 13 jne). Terje ei ole sõltumatu *välja*allikas,
+vaid **sõltumatu ümberkirjutus samast paberist** — väga hea OCR-i ja DBF-i kontrolliks.
+
+Terje omad vead (sobitatakse automaatselt, logitakse `ocr_parandused`-faili):
+* kärbitud rõngad („3“ = 27303 sinikael-part, „6“ = 473406 raudkull) → unikaalne sufiksivaste sama liigi + kuupäevaga;
+* osa vanuseid jäänud aruande tähega (V) → teisendatakse (V → 6);
+* ühe partii kuupäev 28.08 → 20.08 (9 rõngast; X91 ja ACRO91: 28.08, OCR: 26.08) → `needs_review`, valitud DBF.
+
+Uus reegel (§6 täiendus): **ainult OCR-is olev rõngas, millel on sama liigi lähedane (lev ≤3) DBF/Terje-rõngas,
+jäetakse välja kui tõenäoline OCR-i lugemisviga** (`valja_jaetud.csv`, koos põhjusega). Välja läksid 14 sinitihast
+(1495161–74), 12 salu-lehelindu (4954201…), 2 rasvatihast, 2 kõrkja-roolindu, 1 rästas-roolind, 1 kuldnokk.
+
+**Tulemus:** 3 448 lindu, 898 taaspüüki; 11 välja vajab käsitsi otsust (1470232 ×2; 28.08/20.08 partii ×9).
+Ükski liik ei ületa enam Koondit (v.a lahendamata OCR-kood „PMVIIIR“, rõngas 140410).
+Koondist **puudu 52 lindu, keda pole üheski digitaalses allikas**: STUVUL −11, TURMER −10, TURILI −7, ERIRUB −6,
+TURPHI −4, TURPIL −4, GALGAL −2, ACCNIS, ANAPLA, CURCOM, FICHYP, FRICOE, PHYSIB, SAXTRA, SYLBOR, TROTRO −1.
+Hüpotees: osa mitte-x seeriate kirjeid puudus juba trükitud aruandest või Koond on koostatud muudest paberitest.
+
+Allikate kombinatsioonid: X+ACRO+TERJE+OCR 2 082 · X+TERJE+OCR 1 109 · X+TERJE 106 · ACRO+TERJE+OCR 65 · X+ACRO+TERJE 29 ·
+TERJE+OCR 25 · OCR 20 (p-seeria 40182–40200 jt; Terje neid ei sisestanud) · X+OCR 8 · ACRO+TERJE 2 · TERJE 2.
+→ **99 % lindudest on kinnitatud vähemalt kahe allikaga.**
+| 2026-12-07 | rclone gdrive (read-only); 12 sheeti → raw/sheets (gitist väljas); Terje 1991 kaasatud; OCR-duplikaatide reegel | §12.7 |
