@@ -521,3 +521,39 @@ Kasutamata rõngaplokid 1351001–1351750 ja 1352001–1352700 (1990–1993 andm
 Kontrollida 1989 töötlemisel ja päevikust (KASITSI 90-1).
 
 | 2026-12-07 | 1990 töödeldud; nahkhiired välja; kevade lünk | §17 |
+
+## 18. 1989 (2026-12-07)
+
+### 18.1 Allikad
+* **VARIA'89.DBF** (2 720 kirjet): ainult **543 kasutatavat kirjet**, ülejäänud on nullidega täidetud (rikutud). Leht „89_vigane“
+  („Vaibla iidsed“) sisaldab samu 543 kirjet teises järjekorras, seega ei ole see parem koopia. Väljad KUU/PAEV/KELL/RONGAS/VANUS/SUGU/
+  RASV/TIIB/KAAL/TAASP, aasta on kaudne. Uus laadija `load_varia`:
+  * nullidega read jäetakse vahele;
+  * rikutud baidid liigi/vanuse/soo väljades → tühi (logis);
+  * kirje, millel on ainult rõngas (nt „7“) → välja;
+  * TAASP võib sisaldada **mitut taaspüügikuupäeva** („24.7 28.7 10.8 01.9“), igaüks eraldi taaspüügi reaks.
+* **Terje 1989**: põhi 5 864 + suured rõngad 160 rõngastust, taaspüüke 1 016.
+* Vanad koodid: HIPCAL → IDUCAL (väike-käosulane; VARIA HIPCAL = Terje IDUCAL = Koond 1), PARCAE/SYLCUR/SYLNIS/LUSSVE/PARCRI
+  nagu varem. MYODAS on nahkhiir → `NON_BIRDS`.
+
+### 18.2 Tulemus
+* **6 022 lindu** (Koond 6 396, **−374**), **1 021 taaspüüki**. VARIA+TERJE 539, ainult TERJE 5 482, ainult VARIA 1
+  (1300962 CYACAE). 24 välja käsitsi (KASITSI 89-2 … 89-5).
+* VARIA'89 vs Terje (n = 539): liik 100 %, sugu 98,1 %, vanus 98,0 %, kuupäev 99,4 %, tiib 99,8 %, rasv 100 %,
+  kell 97,6 % (pärast §18.3).
+* Kõik aruandeliini kirjed on 23.07–september. Puudu on kevad (pesakastid) ja sügis (tihased, siisike), nagu 1990-l (§17.3).
+
+### 18.3 Kellaaeg: pooltunnid ja ümardamine (uus reegel, kõik aastad)
+VARIA'89 KELL oli 148 linnul täpselt tund suurem kui Terjel. Põhjus **ei ole ajavöönd**: Terje lehel on täpne aeg
+(nt 22:30) ja VARIA on pooltunni üles ümardanud (23). Reegel: kui Terjel on minutid ≥ 30 ja DBF-i tund = Terje tund + 1,
+loetakse need kokkulangevaks. Väljundisse läheb **Terje täpne aeg HH:MM** (impordimalli „Kellaaeg“). Varem kirjutati alati HH:00.
+See muudab ka 1990–1993 väljundi kellaaegu (minutid on nüüd sees), lindude arvud jäävad samaks.
+
+## 19. Koond = ainult rõngastused; aastatevaheline kontroll (2026-12-07)
+Kristjan: Koondi tabelites on alati ainult rõngastused, taaspüüke pole sinna kunagi pandud (kui pole eraldi veerus).
+Kõik võrdlused (`kokkuvote.csv`) loevad ainult rõngastusi (ühendatud linde), taaspüügid on eraldi failis. Kontrollitud: 1989–1993
+väljundites **ei esine ühtegi varasema aasta rõngast uue rõngastusena**. Ainsad aastatevahelised kordused:
+* lühikesed numbrid ilma seeriatäheta (52, 53, 54: 1989 punaselg-õgija vs 1990 kanakull / 1992 händkakk) → eri seeriad (KASITSI Ü4);
+* 1470250 (1991 ACRDUM vs 1992 rasvatihase poeg) → 1991 kirje tõenäoliselt vale number (KASITSI 91-6).
+
+| 2026-12-07 | 1989 töödeldud (VARIA'89 + Terje); pooltundide reegel; Koond = rõngastused, aastatevaheline kontroll | §18–19 |

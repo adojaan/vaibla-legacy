@@ -32,6 +32,8 @@ P = lambda *a: os.path.join(ROOT, *a)
 LAYOUT_1991 = {"ring": "c0", "sp": "c1", "sex": "c2", "age": "c3", "hour": "c4", "date": "c5"}
 LAYOUT_SKANN92 = {"ring": "c0", "sp": "c1", "sexage": "c2", "hour": "c3", "date": "c4"}
 SOURCES = {
+    # 1989: VARIA'89 (damaged DBF, 543 usable records; tagged X) + Terje.
+    1989: {"dbf_varia": "VARIA'89"},
     # 1990: X90 = all species (no biometrics on most rows); VAIBLA90 = the
     # Acrocephalus project file (= ACRO of later years, incl. ACRARU, with
     # biometrics; VASUPER's 1990 part is identical to it). No OCR.
@@ -72,7 +74,7 @@ SEX = ref("sex_codes.csv", "old_code", "new_code")
 KOOND = read_csv(P("ref", "koond_1987_1993.csv"))
 KNOWN_NEW = {r["code"] for r in KOOND}
 KNOWN = KNOWN_NEW | set(OLD2NEW) | {"PUUDUB"}
-NON_BIRDS = {"VESNIL", "PLEAUR"}   # bat codes found in X90
+NON_BIRDS = {"VESNIL", "PLEAUR", "MYODAS"}   # bat codes found in X90, VARIA'89
 
 
 def species(code):
@@ -126,6 +128,60 @@ def load_dbf(name, tag):
             if r.get(k):
                 recaps.append(dict(src=tag, ref=f"{name}#{r['_recno']}.{k}",
                                    ring=r["RONG"], date=ymd(r[k])))
+    return out, recaps
+
+
+def load_varia(name, year, log):
+    """VARIA'89: LIIK, KUU, PAEV, KELL, RONGAS, VANUS, SUGU, RASV, TIIB, KAAL,
+    TAASP ("25.7" = recapture day.month). Content-damaged (LOG §18): ~2/3 of
+    the records are zero-filled and some code fields hold garbage bytes.
+    Zero-filled rows are skipped, garbage codes are logged and left empty."""
+    rows = read_csv(P("data", "interim", "dbf_csv", name + ".csv"))
+    out, recaps = [], []
+    for r in rows:
+        ring = (r.get("RONGAS") or "").strip()
+        liik = (r.get("LIIK") or "").strip()
+        try:
+            mth, day = int(float(r.get("KUU") or 0)), int(float(r.get("PAEV") or 0))
+        except ValueError:
+            mth = day = 0
+        ref_ = f"{name}#{r['_recno']}"
+        if not liik and (not ring or ring == "0") and not mth:
+            continue                              # zero-filled (damaged) record
+        if not ring or ring == "0":
+            log.append((ref_, "ring", ring, "", "VARIA: no ring, row skipped"))
+            continue
+        if liik and species(liik) not in KNOWN | NON_BIRDS:
+            log.append((ref_, "species", liik, "", "VARIA: garbage bytes in LIIK -> empty"))
+            liik = ""
+        if not liik and not (mth and day):
+            log.append((ref_, "ring", ring, "", "VARIA: damaged record (ring only), row skipped"))
+            continue
+        try:
+            date = dt.date(year, mth, day).isoformat()
+        except ValueError:
+            date = ""
+            log.append((ref_, "date", f"{day}.{mth}", "", "VARIA: invalid day/month"))
+        van, sug = (r.get("VANUS") or "").strip(), (r.get("SUGU") or "").strip()
+        age = AGE.get(van) if van in AGE else ""
+        if van and van not in AGE:
+            log.append((ref_, "age", van, "", "VARIA: garbage byte in VANUS -> empty"))
+        sex = SEX.get(sug, "") if sug in SEX else ""
+        if sug and sug not in SEX:
+            log.append((ref_, "sex", sug, "", "VARIA: garbage byte in SUGU -> empty"))
+        wing ="" if num(r.get("TIIB")) in ("", "0") else num(r.get("TIIB"))
+        mass = "" if num(r.get("KAAL")) in ("", "0") else num(r.get("KAAL"))
+        fat = (r.get("RASV") or "").strip()
+        fat = "" if fat in ("", "9") or not fat.isdigit() else fat
+        out.append(rec("X", ref_, ring, liik, sex, age or "2", date,
+                       (r.get("KELL") or "").strip(), wing, mass, fat))
+        # TAASP may hold several recapture dates: "24.7 28.7 10.8 01.9"
+        for k, (d_, m_) in enumerate(re.findall(r"\b(\d{1,2})\.(\d{1,2})\b", r.get("TAASP") or "")):
+            try:
+                recaps.append(dict(src="X", ref=f"{ref_}.TAASP{k + 1}", ring=ring,
+                                   date=dt.date(year, int(m_), int(d_)).isoformat()))
+            except ValueError:
+                log.append((ref_, "recapture", r.get("TAASP"), "", "VARIA: invalid TAASP date"))
     return out, recaps
 
 
@@ -400,7 +456,9 @@ def load_terje(year, fixes=None):
             if "taasp" in sheet.lower():
                 recaps.append(dict(src="TERJE", ref=ref_, ring=ring, date=date))
                 continue
-            h = (r.get("Kellaaeg") or "").split(":")[0].strip()
+            hm = (r.get("Kellaaeg") or "").split(":")
+            h = hm[0].strip()
+            minute = hm[1].strip() if len(hm) > 1 and hm[1].strip() not in ("", "00") else ""
             sx = (r.get("Sugu") or "").strip().upper()
             sp = r.get("Liik", "")
             if species(sp) not in KNOWN:   # keying typo, e.g. "Mos str" (LOG §14.4)
@@ -410,7 +468,7 @@ def load_terje(year, fixes=None):
                            terje_age(r.get("Vanus")), date,
                            h.lstrip("0") or ("0" if h else ""),
                            num(r.get("Tiiva pikkus")), num(r.get("Mass")),
-                           (r.get("Rasvasus") or "").strip()))
+                           (r.get("Rasvasus") or "").strip(), minute=minute))
     return out, recaps, found
 
 
@@ -455,6 +513,8 @@ def main(year):
         a, b = load_dbf(cfg["dbf_x"], "X"); records += a; recaps += b
     if "dbf_acro" in cfg:
         a, b = load_dbf(cfg["dbf_acro"], "ACRO"); records += a; recaps += b
+    if "dbf_varia" in cfg:
+        a, b = load_varia(cfg["dbf_varia"], year, ocr_log); records += a; recaps += b
     terje, b, has_terje = load_terje(year, ocr_log); recaps += b
     for from_year, lo, hi in cfg.get("move_in", []):
         extra, _, _ = load_terje(from_year)
@@ -536,8 +596,17 @@ def main(year):
                  "note": ("SAMA RÕNGAS KAHEL LINNUL allikas(t)es – kontrollida päevikust"
                           if multi else "")}
             p = {"ring": ring, "sources": m["sources"]}
+            # Terje keeps exact minutes (e.g. 22:30); a DBF that rounded the
+            # half hour up (VARIA'89: 23) agrees with it (LOG §18.3)
+            exact = {(r["hour"], r.get("minute")) for r in uniq
+                     if r["src"] == "TERJE" and r["hour"].isdigit()
+                     and r.get("minute", "").isdigit() and int(r["minute"]) >= 30}
             for f in FIELDS:
                 vals = [(r["src"], r[f]) for r in uniq]
+                if f == "hour" and len(exact) == 1:
+                    th = next(iter(exact))[0]
+                    vals = [(s, th if s != "TERJE" and x.isdigit() and int(x) == int(th) + 1
+                             else x) for s, x in vals]
                 v, status = resolve(f, vals)
                 m[f] = v
                 p.update({f"{f}_{s}": "|".join(sorted({x for ss, x in vals if ss == s and x}))
@@ -550,6 +619,8 @@ def main(year):
             if multi:
                 conflicts.append({"ring": ring, "field": "ring", "status": "needs_review",
                                   "chosen": f"kaks lindu: {m['species']}", "refs": m["refs"]})
+            m["minute"] = next((r.get("minute") for r in uniq if r["src"] == "TERJE"
+                                and r["hour"] == m["hour"] and r.get("minute")), "")
             m["species"] = species(m["species"])
             merged.append(m)
             prov.append(p)
@@ -660,7 +731,8 @@ def write_template(out, year, merged, recap_rows):
         return {"Rõngakood:tähed": "", "Rõngakood:numbrid *": m.get("ring", ""),
                 "Liik *": sp33(m.get("species", "")), "Sugu": m.get("sex", "") or "U",
                 "Vanus *": m.get("age", "") or "2", "Kuupäev *": ddmmyyyy(date),
-                "Kellaaeg": f"{int(h):02d}:00" if h.isdigit() else "",
+                "Kellaaeg": (f"{int(h):02d}:{int(m.get('minute') or 0):02d}"
+                             if h.isdigit() else ""),
                 "Asukoht": SITE[0], "Asukoht laiuskraad *": SITE[1],
                 "Asukoht pikkuskraad *": SITE[2], "Märkused": "; ".join(notes)}
     rows = []

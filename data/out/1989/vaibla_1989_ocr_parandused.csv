@@ -1,0 +1,26 @@
+ref,field,raw,clean,rule
+VARIA'89#8,date,0.0,,VARIA: invalid day/month
+VARIA'89#99,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#100,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#101,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#102,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#103,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#104,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#105,species,ćōéĆ,,VARIA: garbage bytes in LIIK -> empty
+VARIA'89#111,date,25.0,,VARIA: invalid day/month
+VARIA'89#162,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#166,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#167,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#191,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#196,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#197,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#1309,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#1365,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#1366,species,,,VARIA: garbage bytes in LIIK -> empty
+VARIA'89#1366,ring,7,,"VARIA: damaged record (ring only), row skipped"
+VARIA'89#1371,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#1396,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#1400,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#1401,ring,0,,"VARIA: no ring, row skipped"
+VARIA'89#1402,ring,0,,"VARIA: no ring, row skipped"
+terje1989/Taaspüügid#row612,date,1990-08-07,1989-08-07,drag-fill year increment in Terje sheet (LOG §14.2)
