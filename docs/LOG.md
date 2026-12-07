@@ -489,3 +489,35 @@ kui iga aasta ajasüsteem on kindel. Kontrollida tuleb (allikaga, mitte mälu j�
 | 2026-12-07 | 1993 töödeldud (Terje + 36 ümbertõstetud) | §14 |
 | 2026-12-07 | OCR-i jada-reegli viga leitud ja parandatud; 1991–1992 uuesti; OCR-i täpsus ümber arvutatud | §15 |
 | 2026-12-07 | Käsitsi kontrolli nimekiri `docs/KASITSI.md`; kellaaja küsimus | §16 |
+
+## 17. 1990 (2026-12-07)
+
+### 17.1 Allikad
+| Allikas | Fail | Kirjeid | Märkus |
+|---|---|---|---|
+| X | X90.DBF | 10 506 | kõik liigid peale ACRARU ja suurte rõngaste; sugu olemas, biomeetria enamasti puudub |
+| ACRO | VAIBLA90.DBF | 5 282 | *Acrocephalus*-projekt (ACRSCH, ACRRIS, ACRSCI, ACRARU, ACRDUM) koos biomeetriaga; 41 tühja liigiga rida = „puudub“. VASUPER-i 1990 osa on sellega identne (§11.3), SUPER lisab ainult Häädemeestet |
+| TERJE | „1990“ (Põhi / suured rõngad / Taaspüügid) | 10 405 + 285 + 793 | |
+| OCR | — | — | 1990 aruande skanni ei ole |
+
+### 17.2 Tulemus
+* **10 747 lindu** (Koond 11 646, **−899**), **2 650 taaspüüki**; väljakonflikte 31, käsitsi 8 (KASITSI 90-3, 90-4).
+* Allikad: X+ACRO+TERJE 5 100 · X+TERJE 5 303 · ACRO+TERJE 182 (ACRARU) · ainult Terje 102 (suured rõngad: rästad,
+  jäälinnud, rähnid, 215951–216044 jt; DBF-ides neid pole) · ainult X 60 (kadakatäks 31, leevike 29: Terje jättis need sisestamata).
+  → **99,4 % lindudest on kinnitatud ≥2 allikaga.**
+* **Terje vs X90 kokkulangevus** (n = 10 403): liik 100 %, sugu 99,99 %, vanus 99,93 %, kuupäev 99,95 %, kell 99,83 %,
+  tiib/mass/rasv 100 %. See on palju kõrgem kui 1991–1992. Tõenäoliselt sisestas Terje 1990 DBF-ist trükitud puhtast aruandest,
+  seega on ta 1990 jaoks pigem sisestuskontroll kui sõltumatu ümberkirjutus.
+* **Nahkhiired:** X90-s on kaks linnurõngaga nahkhiirt (1381639 „VesNil“, 1381927 „PleAur“). Uus reegel `NON_BIRDS`:
+  need jäetakse lindude failist välja (`valja_jaetud.csv`). Koond = 0.
+* Terje vead: 1 taaspüügi aasta 1993 → 1990 (lohistamisega täitmine, §14.2); „acc gem“ → ACCGEN.
+
+### 17.3 Puuduvad 899 lindu: 1990 kevad puudub aruandeliinist
+Aruandeliini (X90, VAIBLA90, Terje) **varaseim kuupäev on juuli 1990**. 1991 ja 1992 sisaldavad ka aprilli–juuni kirjeid.
+Suurimad puudujäägid on pesakasti- ja kevadliigid: rasvatihane −468, must-kärbsenäpp −152, punaselg-õgija −31 (0 kirjet),
+siisike −30, sabatihane −24, karmiinleevike −20, väänkael −16, piiritaja −4 (0 kirjet).
+Hüpotees: **1990 kevade (pesakastide) rõngastused on päevikutes ja Koondis, aga mitte digiteeritud aruandes**.
+Kasutamata rõngaplokid 1351001–1351750 ja 1352001–1352700 (1990–1993 andmetes pole ühtegi) võivad olla selle kevade rõngad.
+Kontrollida 1989 töötlemisel ja päevikust (KASITSI 90-1).
+
+| 2026-12-07 | 1990 töödeldud; nahkhiired välja; kevade lünk | §17 |

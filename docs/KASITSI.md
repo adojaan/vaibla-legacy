@@ -39,3 +39,14 @@ Masina täisnimekirjad: `data/out/<aasta>/vaibla_<aasta>_konfliktid.csv` (veerg 
 | 93-1 | Ainus kirjetasemel allikas on Terje (X93 on ainult liigiti koondtabel). Liigiti erinevused Koondist: ACRRIS +2, ACRSCI +1, PHYCOL +2, ACRSCH −1, PHYLUS −2, ERIRUB −1. Need on tõenäoliselt Terje sisestusvead liikides (roolinnud ja lehelinnud omavahel). Kirjetasemel saab kontrollida ainult paberilt. | trükitud aruanne 1993 / päevik | lahtine |
 | 93-2 | Rõngas 1496958 ERIRUB on Terjel kaks korda: 21.08 ja 29.08. Koondis on punarinde 2. Kas teine lind on teise rõngaga või on 29.08 taaspüük? | päevik 1993 | lahtine |
 | 93-3 | Terje 1993 lehel olid aastad 1994–2002 (25 rida). Tegu oli lohistamisega täitmise veaga: päev ja kuu on õiged, aasta kasvas iga reaga. Parandatud automaatselt 1993-ks (LOG §14.2). | — | parandatud |
+
+## 1990
+
+| # | Küsimus | Kus vaadata | Staatus |
+|---|---|---|---|
+| 90-1 | **899 lindu on Koondis, aga mitte X90-s, VAIBLA90-s ega Terje sisestuses.** Suurimad vahed: rasvatihane PARMAJ 468 (aruandes 191 / Koondis 659), must-kärbsenäpp FICHYP 152 (51/203), punarind ERIRUB 32 (393/425), punaselg-õgija LANCOL 31 (0/31), siisike SPISPI 30 (5/35), sabatihane AEGCAU 24 (50/74), karmiinleevike CARERY 20 (63/83), väänkael JYNTOR 16 (2/18), ACRSCI 9, CURCOM 9, PRUMOD 9, TURMER 8, PHYCOL 12, SYLBOR 11, piiritaja APUAPU 4 (0/4) jt (täisnimekiri on failis `data/out/1990/vaibla_1990_kokkuvote.csv`). **Hüpotees:** 1990 aruandeliinis **pole ühtegi kirjet enne juulit**, kuigi 1991 ja 1992 on kevadkirjed olemas (aprill–juuni). Puuduvad liigid on tüüpilised pesakastide pojad (rasvatihane, must-kärbsenäpp, väänkael) ja kevadised linnud. Rõngaid 1351001–1351750 ja 1352001–1352700 ei ole 1990–1993 andmetes kasutatud: kas need on 1990 kevade rõngad? (Kontrollin ka 1989 töötlemisel.) | **välipäevik 1990 (aprill–juuni)**; kas 1990 kevadaruanne oli eraldi? | lahtine |
+| 90-2 | X90-s on linnurõngaga **kaks nahkhiirt**: 1381639 „VesNil“ (19.07.1990) ja 1381927 „PleAur“ (01.09.1990). Need on lindude failist välja jäetud (`valja_jaetud.csv`). Kas need tuleks vormistada eraldi? | — | info |
+| 90-3 | X90 ja Terje erinevad kuupäevas ühe päeva võrra: 1351787 (15/16.09), 1373789 (13/12.09), 1374999 (14/13.09), 1381891 (29/28.08), 1383596 (22/21.08). Valitud on X90. | trükitud aruanne / päevik | lahtine |
+| 90-4 | 1352973 vanus: X90 A (4), Terje J (3). 40201 ja 40202 ACRARU kell: VAIBLA90 18, Terje 20. Valitud on DBF. | aruanne | lahtine |
+| 90-5 | Terje 1990 sisestuses puuduvad kõik kadakatäksid (SAXTRA 31) ja leevikesed (PYRULA 29), 1991 sisestuses kadakatäksid. Need on olemas X90-s ja ei ole kadunud. Võib-olla jäid paberil eraldi lehele? | — | info |
+| 90-6 | 1990 talvel (oktoober–detsember) on X90-s 15 kirjet (rasvatihased söögimajas jm). Need on tõenäoliselt õiged, mitte kuupäevavead. | — | info |

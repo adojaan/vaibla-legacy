@@ -32,6 +32,10 @@ P = lambda *a: os.path.join(ROOT, *a)
 LAYOUT_1991 = {"ring": "c0", "sp": "c1", "sex": "c2", "age": "c3", "hour": "c4", "date": "c5"}
 LAYOUT_SKANN92 = {"ring": "c0", "sp": "c1", "sexage": "c2", "hour": "c3", "date": "c4"}
 SOURCES = {
+    # 1990: X90 = all species (no biometrics on most rows); VAIBLA90 = the
+    # Acrocephalus project file (= ACRO of later years, incl. ACRARU, with
+    # biometrics; VASUPER's 1990 part is identical to it). No OCR.
+    1990: {"dbf_x": "X90", "dbf_acro": "VAIBLA90"},
     1991: {"dbf_x": "X91", "dbf_acro": "ACRO91",
            "ocr": ("ocr/Vaibla1991_1__Sheet1", LAYOUT_1991)},
     1992: {"dbf_x": "X92", "dbf_acro": "ACRO92",
@@ -68,6 +72,7 @@ SEX = ref("sex_codes.csv", "old_code", "new_code")
 KOOND = read_csv(P("ref", "koond_1987_1993.csv"))
 KNOWN_NEW = {r["code"] for r in KOOND}
 KNOWN = KNOWN_NEW | set(OLD2NEW) | {"PUUDUB"}
+NON_BIRDS = {"VESNIL", "PLEAUR"}   # bat codes found in X90
 
 
 def species(code):
@@ -471,6 +476,12 @@ def main(year):
     records += terje + ocr
     excluded = [r for r in records if r["species"] == "PUUDUB"]
     records = [r for r in records if r["species"] != "PUUDUB"]
+    # bats ringed with bird rings (X90: VesNil, PleAur): not birds, not in Koond
+    bats = [r for r in records if r["species"] in NON_BIRDS]
+    for r in bats:
+        r["reason"] = f"nahkhiir ({r['species_orig']}), mitte lind; linnurõngas (LOG §17)"
+    excluded += bats
+    records = [r for r in records if r["species"] not in NON_BIRDS]
     for lo, hi, to_year, why in cfg.get("move_out", []):
         moved = [r for r in records if r["ring"].isdigit() and lo <= int(r["ring"]) <= hi]
         for r in moved:
