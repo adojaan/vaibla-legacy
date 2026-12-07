@@ -32,6 +32,13 @@ P = lambda *a: os.path.join(ROOT, *a)
 LAYOUT_1991 = {"ring": "c0", "sp": "c1", "sex": "c2", "age": "c3", "hour": "c4", "date": "c5"}
 LAYOUT_SKANN92 = {"ring": "c0", "sp": "c1", "sexage": "c2", "hour": "c3", "date": "c4"}
 SOURCES = {
+    # 1987: one record source -- "Vaibla 1987 kõik koos" (table of the 1987
+    # Acrocephalus-project report, acroproject87). Terje's 1987 sheet and
+    # "Vaibla tabel 1987" hold the same 1128 rows (copies, LOG §20), so they
+    # are not merged as independent evidence.
+    1987: {"tab87": "vaibla_1987_koik_koos__Sheet1", "terje": False, "one_source": True},
+    # 1988: Terje only (põhi + H/P large rings + recaptures), LOG §21
+    1988: {"one_source": True},
     # 1989: VARIA'89 (damaged DBF, 543 usable records; tagged X) + Terje.
     1989: {"dbf_varia": "VARIA'89"},
     # 1990: X90 = all species (no biometrics on most rows); VAIBLA90 = the
@@ -53,7 +60,7 @@ SOURCES = {
     1993: {"move_in": [(1992, 1470357, 1470392)]},
 }
 # Source priority when no majority exists (docs/LOG.md §6)
-PRIORITY = ["X", "ACRO", "TERJE", "OCR2", "OCR"]
+PRIORITY = ["X", "ACRO", "TERJE", "TAB", "OCR2", "OCR"]
 OCRS = {"OCR", "OCR2"}
 FIELDS = ["species", "sex", "age", "date", "hour", "wing", "mass", "fat"]
 SITE = ("Vaibla, Kolga-Jaani vald, Viljandimaa", "58.40420", "26.07517")
@@ -182,6 +189,51 @@ def load_varia(name, year, log):
                                    date=dt.date(year, int(m_), int(d_)).isoformat()))
             except ValueError:
                 log.append((ref_, "recapture", r.get("TAASP"), "", "VARIA: invalid TAASP date"))
+    return out, recaps
+
+
+def day_fraction(v):
+    """xlsx time as a day fraction -> (hour, minute) strings."""
+    v = (v or "").strip()
+    if not re.fullmatch(r"0?\.\d+|0", v):
+        return "", ""
+    mins = round(float(v) * 24 * 60)
+    return str(mins // 60), (f"{mins % 60:02d}" if mins % 60 else "")
+
+
+def load_tab87(name, year, log):
+    """'Vaibla 1987 kõik koos', Sheet1 columns: Rõnga nr | Liik | Vanus (1a+,
+    1a, lv) | Sugu (emane, isane) | Kuupäev (xlsx serial) | Kell (day
+    fraction) | Taaspüügid ja märkused (recapture dates "1.8."). Big rings
+    are written "H-181053" (series letter H)."""
+    rows = read_sheet_csv(P("data", "interim", "sheets", name + ".csv"))
+    age_ci = {k.lower(): v for k, v in AGE.items()}
+    sex_ci = {k.lower(): v for k, v in SEX.items()}
+    out, recaps = [], []
+    for r in rows:
+        raw = (r.get("Rõnga nr") or "").strip()
+        if not raw:
+            continue
+        ref_ = f"tab{year}/{name}#row{r['_row']}"
+        m_ = re.fullmatch(r"(?:([A-Z]+)-)?(\d+)(?:\.0+)?", raw)
+        if not m_:
+            log.append((ref_, "ring", raw, "", "TAB: unreadable ring, row skipped"))
+            continue
+        letter, ring = m_.group(1) or "", m_.group(2)
+        d = (r.get("Kuupäev") or "").strip()
+        try:
+            date = (dt.date(1899, 12, 30) + dt.timedelta(int(float(d)))).isoformat()
+        except ValueError:
+            date = "?" + d
+        hour, minute = day_fraction(r.get("Kell"))
+        van, sug = (r.get("Vanus") or "").strip().lower(), (r.get("Sugu") or "").strip().lower()
+        out.append(rec("TAB", ref_, ring, (r.get("Liik") or "").strip(),
+                       sex_ci.get(sug, "?" + sug if sug else ""),
+                       age_ci.get(van, "?" + van), date, hour, minute=minute, letter=letter))
+        for k, (d_, mo) in enumerate(re.findall(r"\b(\d{1,2})\.(\d{1,2})\.?",
+                                               r.get("Taaspüügid ja märkused") or "")):
+            recaps.append(dict(src="TAB", ref=f"{ref_}.TP{k + 1}", ring=ring, letter=letter,
+                               date=dt.date(year, int(mo), int(d_)).isoformat()))
     return out, recaps
 
 
@@ -453,22 +505,28 @@ def load_terje(year, fixes=None):
                 mins = round(float(t) * 24 * 60)
                 r["Kellaaeg"] = f"{mins // 60}:{mins % 60:02d}"
             ref_ = f"terje{year}/{sheet}#row{i}"
-            if "taasp" in sheet.lower():
-                recaps.append(dict(src="TERJE", ref=ref_, ring=ring, date=date))
-                continue
+            # ring-series letter (1988, 1992-93 big rings: H, P, ...); "X" on the
+            # 1992-93 main sheets is the default x series = no letter
+            letter = (r.get("Rõngakood:tähed") or "").strip().upper()
+            letter = "" if letter == "X" else letter
             hm = (r.get("Kellaaeg") or "").split(":")
             h = hm[0].strip()
+            h = h.lstrip("0") or ("0" if h else "")
             minute = hm[1].strip() if len(hm) > 1 and hm[1].strip() not in ("", "00") else ""
             sx = (r.get("Sugu") or "").strip().upper()
+            sx = SEX.get(sx, sx if sx in ("F", "M", "U") else "?" + sx)
             sp = r.get("Liik", "")
             if species(sp) not in KNOWN:   # keying typo, e.g. "Mos str" (LOG §14.4)
                 sp = clean_species(sp, fixes, ref_)
-            out.append(rec("TERJE", ref_, ring, sp,
-                           SEX.get(sx, sx if sx in ("F", "M", "U") else "?" + sx),
-                           terje_age(r.get("Vanus")), date,
-                           h.lstrip("0") or ("0" if h else ""),
+            if "taasp" in sheet.lower():
+                recaps.append(dict(src="TERJE", ref=ref_, ring=ring, date=date, letter=letter,
+                                   species=species(sp), sex=sx, age=terje_age(r.get("Vanus")),
+                                   hour=h, minute=minute))
+                continue
+            out.append(rec("TERJE", ref_, ring, sp, sx,
+                           terje_age(r.get("Vanus")), date, h,
                            num(r.get("Tiiva pikkus")), num(r.get("Mass")),
-                           (r.get("Rasvasus") or "").strip(), minute=minute))
+                           (r.get("Rasvasus") or "").strip(), minute=minute, letter=letter))
     return out, recaps, found
 
 
@@ -515,7 +573,11 @@ def main(year):
         a, b = load_dbf(cfg["dbf_acro"], "ACRO"); records += a; recaps += b
     if "dbf_varia" in cfg:
         a, b = load_varia(cfg["dbf_varia"], year, ocr_log); records += a; recaps += b
-    terje, b, has_terje = load_terje(year, ocr_log); recaps += b
+    if "tab87" in cfg:
+        a, b = load_tab87(cfg["tab87"], year, ocr_log); records += a; recaps += b
+    terje, b, has_terje = (load_terje(year, ocr_log) if cfg.get("terje", True)
+                           else ([], [], False))
+    recaps += b
     for from_year, lo, hi in cfg.get("move_in", []):
         extra, _, _ = load_terje(from_year)
         for r in extra:
@@ -588,11 +650,41 @@ def main(year):
                     for s in {r["src"] for r in uniq} & {"X", "ACRO"})
         groups = ([[r for r in uniq if r["species"] == sp]
                    for sp in sorted({r["species"] for r in uniq})] if multi else [uniq])
+        letters = sorted({r.get("letter") for r in uniq if r.get("letter")})
+        if len(letters) > 1:   # same number in two ring series = two birds
+            multi = True
+            groups = [[r for r in uniq if r.get("letter") == L
+                       or (not r.get("letter") and L == letters[0])] for L in letters]
+        if cfg.get("one_source") and len({r["src"] for r in uniq}) == 1:
+            # The only source for the year (1987, 1988): nothing to vote with, so
+            # every row is a bird, except a later row of the same species and
+            # series = recapture entered on the ringing sheet (1988: 1125693
+            # ACRSCH 29.07 + 30.07 with equal biometrics). Rows of different
+            # species, or of one species on one day, are kept as separate birds
+            # and flagged (1988: 996401 on five consecutive rows) (LOG §21).
+            groups = []
+            for r in sorted(uniq, key=lambda r: (r["date"], r["ref"])):
+                first = next((g[0] for g in groups if g[0]["species"] == r["species"]
+                              and g[0].get("letter") == r.get("letter")
+                              and g[0]["date"] < r["date"]), None)
+                if first:
+                    recaps.append(dict(src=r["src"], ref=r["ref"], ring=ring,
+                                       letter=r.get("letter", ""), date=r["date"],
+                                       hour=r["hour"], minute=r.get("minute", ""),
+                                       note="rõngastuslehel korduv kirje hilisema kuupäevaga"))
+                    conflicts.append({"ring": ring, "field": "ring", "status": "needs_review",
+                                      "chosen": f"taaspüük {r['date']} (rõngastatud "
+                                                f"{first['date']})",
+                                      "refs": f"{first['ref']};{r['ref']}"})
+                else:
+                    groups.append([r])
+            multi = len(groups) > 1
         for uniq in groups:
             srcs = sorted({r["src"] for r in uniq}, key=PRIORITY.index)
             m = {"ring": ring, "sources": ";".join(srcs), "n_sources": len(srcs),
                  "refs": ";".join(r["ref"] for r in uniq),
                  "series": next((r.get("series") for r in uniq if r.get("series")), "x"),
+                 "letter": next((r.get("letter") for r in uniq if r.get("letter")), ""),
                  "note": ("SAMA RÕNGAS KAHEL LINNUL allikas(t)es – kontrollida päevikust"
                           if multi else "")}
             p = {"ring": ring, "sources": m["sources"]}
@@ -619,24 +711,56 @@ def main(year):
             if multi:
                 conflicts.append({"ring": ring, "field": "ring", "status": "needs_review",
                                   "chosen": f"kaks lindu: {m['species']}", "refs": m["refs"]})
-            m["minute"] = next((r.get("minute") for r in uniq if r["src"] == "TERJE"
+            m["minute"] = next((r.get("minute") for r in uniq if r["src"] in ("TERJE", "TAB")
                                 and r["hour"] == m["hour"] and r.get("minute")), "")
             m["species"] = species(m["species"])
             merged.append(m)
             prov.append(p)
 
+    # A bird ringed in an earlier season (same number, series and species in
+    # that season's output) is not a new bird: its row on this season's ringing
+    # sheet is a recapture (1988: 985187 ACRSCH, ringed 29.07.1987) (LOG §21.2)
+    earlier = earlier_ringings(year)
+    old = [m for m in merged if m["ring"] in earlier
+           and earlier[m["ring"]][2] == sp33(m["species"])
+           and earlier[m["ring"]][3] == m.get("letter", "")]
+    for m in old:
+        recaps.append(dict(src=m["sources"].split(";")[0], ref=m["refs"], ring=m["ring"],
+                           letter=m.get("letter", ""), date=m["date"], hour=m["hour"],
+                           minute=m.get("minute", ""), species=m["species"], sex=m["sex"],
+                           age=m["age"], note="rõngastuslehel, kuid rõngastatud varasemal aastal"))
+        conflicts.append({"ring": m["ring"], "field": "ring", "status": "needs_review",
+                          "chosen": f"taaspüük: rõngastatud {earlier[m['ring']][0]}",
+                          "refs": m["refs"]})
+    merged = [m for m in merged if m not in old]
     # recaptures: one row per distinct (ring, date); attributes from ringing record
     idx = {}
     for m in merged:
         idx.setdefault(m["ring"], m)
-    rc = collections.defaultdict(set)
+    rc = collections.defaultdict(list)
     for r in recaps:
         if r["date"]:
-            rc[(r["ring"], r["date"])].add(r["src"])
+            rc[(r["ring"], r["date"])].append(r)
     recap_rows = []
-    for (ring, date), srcs in sorted(rc.items(), key=lambda kv: (int(kv[0][0]), kv[0][1])):
+    for (ring, date), rs in sorted(rc.items(), key=lambda kv: (int(kv[0][0]), kv[0][1])):
+        letter = next((r.get("letter") for r in rs if r.get("letter")), "")
         base = idx.get(ring, {})
-        recap_rows.append((base, ring, date, ";".join(sorted(srcs))))
+        if base and letter and base.get("letter") and base["letter"] != letter:
+            base = {}                     # same number, other ring series
+        notes = sorted({r["note"] for r in rs if r.get("note")})
+        if not base:
+            # no ringing this season: attributes from the recapture sheet, and
+            # the ringing in an earlier season's output if there is one
+            info = next((r for r in rs if r.get("species")), {})
+            base = {"ring": ring, "letter": letter, "species": info.get("species", ""),
+                    "sex": info.get("sex", ""), "age": info.get("age", ""), "sources": ""}
+            e = earlier.get(ring)
+            notes.append(f"rõngastatud {e[0]} ({e[1]}. a väljund, {e[2]})"
+                         + (" – LIIK ERINEB, kontrollida" if e[2] != sp33(base["species"]) else "")
+                         if e else "RÕNGASTAMISE KIRJE PUUDUB (ka varasemate aastate väljundis)")
+        t = next(((r.get("hour"), r.get("minute")) for r in rs if r.get("hour")), ("", ""))
+        recap_rows.append((base, ring, date, ";".join(sorted({r["src"] for r in rs})),
+                           notes, t))
 
     out = P("data", "out", str(year))
     os.makedirs(out, exist_ok=True)
@@ -707,6 +831,20 @@ TEMPLATE_K = (TEMPLATE_R[:2] + ["Uus rõnga kood"] + TEMPLATE_R[2:4] + ["Keskus"
               + TEMPLATE_R[13:])
 
 
+def earlier_ringings(year):
+    """ring -> (date, year, species, letter) from the latest earlier season's output,
+    for recaptures of birds not ringed this season (matched on number only)."""
+    found = {}
+    for y in sorted(SOURCES):
+        path = P("data", "out", str(y), f"vaibla_{y}_rongastused.csv")
+        if y >= year or not os.path.exists(path):
+            continue
+        for r in read_csv(path):
+            found[r["Rõngakood:numbrid *"]] = (r["Kuupäev *"], y, r["Liik *"],
+                                                r["Rõngakood:tähed"])
+    return found
+
+
 def sp33(code):
     return code[:3].capitalize() + " " + code[3:].lower() if len(code) == 6 else code
 
@@ -727,8 +865,10 @@ def write_template(out, year, merged, recap_rows):
             notes.append(m["note"])
         if extra_note:
             notes.append(extra_note)
+        if m.get("letter"):
+            notes.append("seeriatäht vanast aruandest/Terje lehelt (vt LOG §21)")
         h = m.get("hour", "")
-        return {"Rõngakood:tähed": "", "Rõngakood:numbrid *": m.get("ring", ""),
+        return {"Rõngakood:tähed": m.get("letter", ""), "Rõngakood:numbrid *": m.get("ring", ""),
                 "Liik *": sp33(m.get("species", "")), "Sugu": m.get("sex", "") or "U",
                 "Vanus *": m.get("age", "") or "2", "Kuupäev *": ddmmyyyy(date),
                 "Kellaaeg": (f"{int(h):02d}:{int(m.get('minute') or 0):02d}"
@@ -742,11 +882,10 @@ def write_template(out, year, merged, recap_rows):
         rows.append(r)
     write_rows(os.path.join(out, f"vaibla_{year}_rongastused.csv"), rows, TEMPLATE_R)
     krows = []
-    for m, ring, date, srcs in recap_rows:
-        r = base_row(m or {"ring": ring}, date, f"taaspüük; allikas {srcs}"
-                     + ("" if m else "; RÕNGASTAMISE KIRJE PUUDUB"))
+    for m, ring, date, srcs, notes, (h, mi) in recap_rows:
+        r = base_row(m, date, "; ".join([f"taaspüük; allikas {srcs}"] + notes))
         r["Rõngakood:numbrid *"] = ring
-        r["Kellaaeg"] = ""
+        r["Kellaaeg"] = f"{int(h):02d}:{int(mi or 0):02d}" if (h or "").isdigit() else ""
         krows.append(r)
     write_rows(os.path.join(out, f"vaibla_{year}_korduspyygid.csv"), krows, TEMPLATE_K)
 

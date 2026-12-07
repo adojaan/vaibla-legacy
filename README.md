@@ -30,6 +30,7 @@ python3 scripts/01_dbf_to_csv.py raw/dbf data/interim/dbf_csv   # lugemine + ter
 python3 scripts/02_dbf_overview.py data/interim/dbf_csv         # ülevaade, allikate kattuvus
 python3 scripts/03_xlsx_to_csv.py raw/ocr/Vaibla1991_1.xlsx data/interim/ocr
 python3 scripts/10_build_year.py 1991                          # ühendamine -> data/out/1991
+# aastad järjest 1987 ... 1993: taaspüükide rõngastust otsitakse varasemate aastate väljundist
 python3 scripts/20_ocr_accuracy.py 1991                         # OCR täpsus vs DBF
 python3 scripts/21_check_repeats.py 1992                        # teise aasta korduste väljade võrdlus
 python3 scripts/22_ocr_gaps.py 1991                             # OCR-ist puuduvad rõngaplokid (skannimata lehed)
@@ -39,5 +40,5 @@ Sammud 01–02 vajavad ainult Pythoni standardteeki; edasised sammud `pip instal
 
 ## Allikate prioriteet (vaikimisi, vt LOG §6)
 
-DBF (originaalsisestus) > uussisestus paberilt > OCR. Vastuolud logitakse eraldi tabelisse
+DBF (originaalsisestus) > uussisestus paberilt (Terje) > 1987 aruande tabel > OCR. Vastuolud logitakse eraldi tabelisse
 ja otsustatakse käsitsi; iga ühtlustatud kirje kannab kaasas oma allikate loetelu.

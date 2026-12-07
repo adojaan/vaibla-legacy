@@ -1,6 +1,6 @@
 Rõngakood:tähed,Rõngakood:numbrid *,Uus rõnga kood,Värvirõngad,Täiendavad märgised,Keskus,Liik *,Sugu,Vanus *,Pesakonna suurus,Staatus,Kuupäev *,Kellaaeg,Rõngastaja,Kaasrõngastaja 1,Kaasrõngastaja 2,Kaasrõngastaja 3,Asukoht,Asukoht laiuskraad *,Asukoht pikkuskraad *,Kasti/võrgu/pesa nr,Püügimeetod,Seisund,Leiu/püügi tingimused,Meelitusvahendid,Märkused,Mass,Rasvasus,Tiiva pikkus,Saba pikkus,Sabasulgede vahe,Jooksme pikkus,Jooksme meetod,Noka pikkus,Noka meetod,Pea üldpikkus,Tagaküünise pikkus
-,43578,,,,,Lan col,F,4,,,22.08.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: TERJE;OCR; rõngaseeria vana tähis teadmata (mitte x); taaspüük; allikas TERJE,,,,,,,,,,,
-,43586,,,,,Lan col,U,3,,,22.08.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: TERJE;OCR; rõngaseeria vana tähis teadmata (mitte x); taaspüük; allikas TERJE,,,,,,,,,,,
+P,43578,,,,,Lan col,F,4,,,22.08.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: TERJE;OCR; rõngaseeria vana tähis teadmata (mitte x); taaspüük; allikas TERJE; seeriatäht vanast aruandest/Terje lehelt (vt LOG §21),,,,,,,,,,,
+P,43586,,,,,Lan col,U,3,,,22.08.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: TERJE;OCR; rõngaseeria vana tähis teadmata (mitte x); taaspüük; allikas TERJE; seeriatäht vanast aruandest/Terje lehelt (vt LOG §21),,,,,,,,,,,
 ,43652,,,,,Acr aru,U,4,,,17.07.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: ACRO;TERJE;OCR; rõngaseeria vana tähis teadmata (mitte x); taaspüük; allikas TERJE,,,,,,,,,,,
 ,43652,,,,,Acr aru,U,4,,,19.07.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: ACRO;TERJE;OCR; rõngaseeria vana tähis teadmata (mitte x); taaspüük; allikas TERJE,,,,,,,,,,,
 ,43652,,,,,Acr aru,U,4,,,20.07.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: ACRO;TERJE;OCR; rõngaseeria vana tähis teadmata (mitte x); taaspüük; allikas TERJE,,,,,,,,,,,
@@ -661,7 +661,7 @@ Rõngakood:tähed,Rõngakood:numbrid *,Uus rõnga kood,Värvirõngad,Täiendavad
 ,1491073,,,,,Acr sch,U,4,,,07.08.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: X;ACRO;TERJE;OCR; taaspüük; allikas TERJE,,,,,,,,,,,
 ,1491077,,,,,Acr sch,U,3,,,27.07.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: X;ACRO;TERJE;OCR; taaspüük; allikas TERJE,,,,,,,,,,,
 ,1491079,,,,,Acr sch,U,3,,,30.07.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: X;ACRO;TERJE;OCR; taaspüük; allikas TERJE,,,,,,,,,,,
-,1491086,,,,,,U,2,,,28.07.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: ; taaspüük; allikas TERJE; RÕNGASTAMISE KIRJE PUUDUB,,,,,,,,,,,
+,1491086,,,,,Acr sch,U,2,,,28.07.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: ; taaspüük; allikas TERJE; RÕNGASTAMISE KIRJE PUUDUB (ka varasemate aastate väljundis),,,,,,,,,,,
 ,1491088,,,,,Acr sch,U,3,,,27.07.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: X;ACRO;TERJE;OCR; taaspüük; allikas TERJE,,,,,,,,,,,
 ,1491091,,,,,Acr sch,U,3,,,03.08.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: X;ACRO;TERJE;OCR; taaspüük; allikas TERJE,,,,,,,,,,,
 ,1491093,,,,,Acr sch,U,3,,,27.07.1992,,,,,,"Vaibla, Kolga-Jaani vald, Viljandimaa",58.40420,26.07517,,,,,,allikad: X;ACRO;TERJE;OCR; taaspüük; allikas TERJE,,,,,,,,,,,

@@ -9,10 +9,10 @@ Masina täisnimekirjad: `data/out/<aasta>/vaibla_<aasta>_konfliktid.csv` (veerg 
 | # | Küsimus | Kus vaadata | Staatus |
 |---|---|---|---|
 | Ü1 | **Kellaaja süsteem.** 1992 kaaskiri: „Kellaaeg on päikeseaeg“ (Kristjan: päikese- ehk vööndiaeg). Tänapäeva andmed on suveajas. Tuleb kindlaks teha, mis aega igal aastal kasutati (vt LOG §16), et rände dünaamikat saaks aastate vahel võrrelda. Seni **kellaaegu ei teisendata**, kirjutatakse nii, nagu allikas. | kaaskirjad, päevikute päised; ajaloolised ajavööndi andmed | lahtine |
-| Ü2 | Vanade mitte-x seeriate tähed (p, h, u, k …): millised rõngad millise tähega? Malli veerg „Rõngakood:tähed“ on seni tühi. | rõngastuskeskuse vanad nimekirjad / Kristjan | lahtine |
+| Ü2 | Vanade mitte-x seeriate tähed (p, h, u, k …): millised rõngad millise tähega? **Osaliselt leitud (LOG §21.2):** Terje 1988 lehtedel on tähed H (ACRARU, LANCOL, rästad, GALGAL …), P (ACRARU), E ja T (piilpart), „MH“ (täpikhuik); 1992–1993 suurte rõngaste lehtedel P ja H; 1987 tabelis „H-“. Need lähevad nüüd veergu „Rõngakood:tähed“. Lahtine: kas need tähed vastavad tänapäeva seeriakoodidele ja millised tähed on rõngastel, kus allikas tähte ei anna (1989–1991, 1987 P 22054 jt). | rõngastuskeskuse vanad nimekirjad / Kristjan | osaliselt |
 | Ü3 | Rõngastajate nimed (malli väli „Rõngastaja“). | päevikud / Kristjan | lahtine |
-| Ü4 | **Lühikesed rõnganumbrid ilma seeriatäheta** Terje „suurte rõngaste“ lehtedel. 1989 punaselg-õgijad 51–69 (Kristjan: õgijad olid P-rõngastega). 1990 kanakull 52, 1992 händkakk 53, 54, raudkull 7, 8, täpikhuik 37, 39, 1991 sinikael-part 27303, raudkull 473406 jt. Samad numbrid kordusid eri aastatel eri liikidel, seega on need eri seeriad. Täht ja täispikk rõngakood tuleb leida mujalt. | P-seeria nimekiri / päevik | lahtine |
-| Ü5 | Koond = ainult rõngastused (Kristjan, 2026-12-07). Kontrollitud: 1989–1993 väljundis ei ole ühegi varasema aasta lindu uue rõngastusena. Ainsad aastatevahelised kordused on Ü4 lühikesed numbrid ja 91-6. | — | kontrollitud |
+| Ü4 | **Lühikesed rõnganumbrid ilma seeriatäheta** Terje „suurte rõngaste“ lehtedel. 1989 punaselg-õgijad 51–69 (Kristjan: õgijad olid P-rõngastega). 1990 kanakull 52, 1992 händkakk 53, 54, raudkull 7, 8, täpikhuik 37, 39, 1991 sinikael-part 27303, raudkull 473406 jt. Samad numbrid kordusid eri aastatel eri liikidel, seega on need eri seeriad. Täht ja täispikk rõngakood tuleb leida mujalt. Lisaks: H 43729–43750 on 1988 rästad/rähn (H-täht Terjel) ja 1992 rästas-roolinnud ilma täheta (ilmselt P). | P-seeria nimekiri / päevik | lahtine |
+| Ü5 | Koond = ainult rõngastused (Kristjan, 2026-12-07). Kontrollitud 1987–1993: varasema aasta lind (sama number, täht ja liik) uue rõngastusena oli ainult **985187** (88-9, parandatud reegliga, LOG §21.4). Ülejäänud aastatevahelised kordused on eri linnud: Ü4 lühikesed numbrid, 91-6, 88-8. | — | kontrollitud |
 
 ## 1991
 
@@ -64,3 +64,26 @@ Masina täisnimekirjad: `data/out/<aasta>/vaibla_<aasta>_konfliktid.csv` (veerg 
 | 89-4 | Rõngas 1189902 on Terjel kaks korda (ACRSCH ja CARERY), VARIA-s seda pole. Üks on Terje rõnganumbri viga. Valitud on CARERY. | paber 1989 | lahtine |
 | 89-5 | VARIA'89 kaal on täisarvuni ümardatud (13 vs Terje 12,7), tiib 1123561: VARIA 8 (rikutud), Terje 70. Vanus 1123612, 1300057, 1300101: VARIA A, Terje J. | — | info |
 | 89-6 | VARIA'89-s on nahkhiir „MYODAS“ (linnurõngaga), lindude failist välja jäetud. | — | info |
+
+## 1988
+
+| # | Küsimus | Kus vaadata | Staatus |
+|---|---|---|---|
+| 88-1 | **374 lindu on Koondis, aga mitte Terje 1988 sisestuses** (ainus kirjetasemel allikas). Kõik kirjed on 23.07–september. Suurimad vahed: rasvatihane PARMAJ 168 (29/197), must-kärbsenäpp FICHYP 42 (5/47), siisike SPISPI 26 (47/73), punarind ERIRUB 25 (23/48), põhjatihane POEMON 12, sootihane POEPAL 12, PHYCOL 10, väänkael JYNTOR 9 (1/10), metsvint FRICOE 9, TURPHI 7, piiritaja APUAPU 6 (0/6), kuldnokk STUVUL 6 (0/6), SYLATR 6, pöialpoiss REGREG 5 (0/5) jt. Sama muster mis 1989–1990: kevad (pesakastid) ja sügis puuduvad. | välipäevik 1988 | lahtine |
+| 88-2 | Rõngas **996401 on viiel järjestikusel real** (28.07, kellaajata): PHYCOL 4, PARMAJ 3, SYLBOR 4, PHYCOL 3, FICHYP 4. Ilmselt 996401–996405 (number jäi sisestamisel kordama). Väljundis 5 lindu sama numbriga, märgitud. | paber 28.07.1988 | lahtine |
+| 88-3 | **996426 ja 996427 kaks korda:** 13.08 (CARSPI → SPISPI, TROTRO, kellaajata) ja 20.08 (SYLATR isane 14:15, FRICOE emane 14:20). Üks paar on vale numbriga. **1155652**: CARERY 29.07 ja ACRSCI 04.08. | paber 1988 | lahtine |
+| 88-4 | **H-rõngad kahel liigil:** H 197391 GALGAL 09.08 / ACRARU 10.08; H 197396 ja 197397 LANCOL 12.08 / ACRARU 13.08; H 43748 TURPHI 13.08 / TURILI 14.08. Kas H-tähega oli kaks eri suurusega seeriat või on numbrid valed? | paber 1988; H-seeria nimekiri | lahtine |
+| 88-5 | Rõngastuslehel korduv rida hilisema kuupäevaga → **taaspüügiks** tehtud: 1125693 ACRSCH (29.07 → 30.07, samad mõõdud), 1176912 ACRSCH (01.08 → 02.08), H 197362 ACRARU (11.08 → 20.08), H 185112 ACRARU (20.08 vanus 4 → 22.08 vanus 3: vanus erineb). | paber 1988 | lahtine |
+| 88-6 | Imelikud seeriatähed: „MH“ 6459 täpikhuik (kas H?), E 45605 ja T 36916 piilpart (Koondis piilparte 1, Terjel 2). | paber 1988 | lahtine |
+| 88-7 | 12 taaspüügil puudub rõngastus (ka 1987 väljundis): H 197373, 197377, 197379, 197381, 197388 ACRARU (1988 H-vahemik → rõngastusrida puudub Terje lehelt), H 173905 ACRARU, 112048 EMBSCH, 112683 ACRSCI, 990486 ACRSCH, H 1733944 ja H 1917211 ACRARU (võõrad rõngad?). 1085247: 1987 MOTALB, 1988 taaspüügil MOTFLA. | paber 1988, 1987 | lahtine |
+| 88-8 | **H 186121**: 1987 punaselg-õgija (18.08.1987) ja 1988 suur-kirjurähn (04.09.1988), sama täht ja number. Üks neist on vale number (või rähn on 1987 õgija rõnga taaspüük valesti määratud liigiga?). | paber 1987, 1988 | lahtine |
+| 88-9 | **985187 ACRSCH** oli Terje 1988 rõngastuslehel (24.07.1988), aga on rõngastatud 29.07.1987 → tehtud 1988 taaspüügiks (LOG §21.4). | — | parandatud |
+
+## 1987
+
+| # | Küsimus | Kus vaadata | Staatus |
+|---|---|---|---|
+| 87-1 | **78 lindu on Koondis, aga mitte 1987 tabelis** („Vaibla 1987 kõik koos“, ainus kirjetasemel allikas; Terje 1987 ja „Vaibla tabel 1987“ on selle koopiad). Kirjed on ainult 29.07–19.08 (projekti laager). Puudu: rasvatihane PARMAJ 19 (0/19), punarind ERIRUB 10 (8/18), sootihane POEPAL 7 (1/8), musträstas TURMER 5 (0/5), ACRDUM 4, PHYCOL 4, SYLATR 4, ACRRIS 3, CURCOM 3, LANCOL 3, PHYLUS 3, APUAPU 2, LOCFLU 2, POEMON 2, PRUMOD 2 jt. | välipäevik 1987 | lahtine |
+| 87-2 | Tabeli lehe 2 veerg **„Vana kokkuvõte“** (vana aruande kokkuvõte) annab 1 131 lindu, nimekiri 1 128. Vana kokkuvõttes on rohkem: ACRDUM +1, ACRSCI +1, CARERY +2, CURCUR +1, FICPAR +1 (need klapivad Koondiga), vähem: EMBSCH −1, SYLATR −1, APUAPU −1. Need ~5 lindu olid paberaruandes, aga tabelisse ei jõudnud. | acroproject87 lehepildid / paberaruanne 1987 | lahtine |
+| 87-3 | 1085471 PHYCOL: 04.08 (1a+) ja 05.08 (lv) → teine rida tehtud taaspüügiks. | paber 1987 | lahtine |
+| 87-4 | 1987 suurtel rõngastel pole tabelis tähte (v.a „H-181053“, „H-186101…“). P 22054 ACRARU on 1987 tabelis ilma täheta ja 1988 taaspüügil P-tähega → 1987 lühikesed ACRARU numbrid on ilmselt P-seeria (vt Ü2, Ü4). | — | info |

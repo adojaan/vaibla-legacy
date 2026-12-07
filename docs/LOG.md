@@ -557,3 +557,71 @@ väljundites **ei esine ühtegi varasema aasta rõngast uue rõngastusena**. Ain
 * 1470250 (1991 ACRDUM vs 1992 rasvatihase poeg) → 1991 kirje tõenäoliselt vale number (KASITSI 91-6).
 
 | 2026-12-07 | 1989 töödeldud (VARIA'89 + Terje); pooltundide reegel; Koond = rõngastused, aastatevaheline kontroll | §18–19 |
+
+## 20. 1987 (2026-12-07)
+
+### 20.1 Allikad: üks kirjetasemel allikas
+* **„Vaibla 1987 kõik koos“** (`ocrid/acroproject87/`, leht Sheet1): 1987. a *Acrocephalus*-projekti aruande tabel,
+  1 128 rida. Veerud: Rõnga nr | Liik (vana kood, nt ACRSCH, SYLCOM) | Vanus (1a+, 1a, lv) | Sugu (emane, isane) |
+  Kuupäev (xlsx seerianumber) | Kell (päeva murdosa) | Taaspüügid ja märkused. Suured rõngad on kujul „H-181053“.
+  Uus laadija `load_tab87`, allika tähis **TAB** (prioriteet X > ACRO > TERJE > TAB > OCR2 > OCR).
+* **Terje 1987** (Leht1) ja **„Vaibla tabel 1987“** (leht „Koond (kõik)“, tänapäevase aastatöövihiku mall) sisaldavad
+  **samu 1 128 rõngast samas järjekorras**. Need on „kõik koos“ tabeli koopiad, mitte sõltumatud sisestused:
+  rõngad 1 128 = 1 128, liik 1 125 (3 erinevust on ainult koodi uuendus: SAXRUB → sax tra ×2, PARCRI → lop cri),
+  kellaaeg 1 127, vanus 699/415/14 = 699/415/14. Seepärast **neid ei ühendata tõendina** (`"terje": False`).
+* Leht Sheet2 on päevade × liikide koondtabel veeruga **„Vana kokkuvõte“** (vana aruande kokkuvõttelehe arvud):
+  kokku 1 131 vs nimekirjas 1 128. Vana kokkuvõte = Koond liikides ACRSCI 132, CARERY 44, CURCUR 7, FICPAR 1, EMBSCH 62,
+  seega puudub nimekirjast vähemalt 5 aruandes olnud lindu (ACRDUM 1, ACRSCI 1, CARERY 2, CURCUR 1, FICPAR 1) ja
+  EMBSCH-e on nimekirjas üks rohkem. Veergu oli keegi juba märkinud „?“.
+* Uued koodid: vanus `1a+`→4, `1a`→3, `lv`→2; sugu `emane`→F, `isane`→M (`ref/age_codes.csv`, `ref/sex_codes.csv`).
+* acroproject87 FineReaderi lehepilte ei ole eraldi OCR-itud: „kõik koos“ on nende tulemus.
+
+### 20.2 Tulemus
+* **1 127 lindu** (Koond 1 205, **−78**), **2 taaspüüki** (H-181053 01.08; 1085471 05.08, vt §21.2 reegel).
+* Kõik kirjed on 29.07–19.08.1987 (projekti välilaager). Puudu: PARMAJ 19 (0/19), ERIRUB 10 (8/18), POEPAL 7 (1/8),
+  TURMER 5, ACRDUM 4, PHYCOL 4, SYLATR 4, ACRRIS 3, CURCOM 3, LANCOL 3, PHYLUS 3 jt. Muster on sama mis 1988–1990:
+  laagrivälised (kevadised pesakastid, sügis) linnud on ainult Koondis (päevikutes).
+
+## 21. 1988 (2026-12-07)
+
+### 21.1 Allikad
+* Ainult **Terje 1988**: „põhi“ 1 908 (x-seeria, ilma täheta; 1 rida tähega E), „H rõngas“ 149 (H 148 + „MH“ 1),
+  „P rõngas“ 18 (P 17 + T 1), „Taaspüügid“ 281 (H 61, P 14, ilma täheta 206). Kokku 2 075 rõngastuse rida.
+* Kuupäevad 23.07–september 1988.
+
+### 21.2 Uued reeglid
+* **Seeriatäht.** Terje lehe „Rõngakood:tähed“ (1988 H/P/E/T/MH; 1992–1993 suurte rõngaste P/H) ja 1987 „H-“ eesliide
+  lähevad väljundi veergu „Rõngakood:tähed“ (märkusega). Põhilehtede „X“ (1992–1993) = vaikimisi x-seeria = tühi.
+  Ühendamine käib endiselt rõnganumbri järgi (DBF-idel tähte pole); kui samal numbril on kaks eri tähte, on need kaks lindu.
+* **Üks allikas aastas** (`one_source`, 1987 ja 1988): häälteenamust pole, seega on iga rida lind, välja arvatud
+  sama rõnga, liigi ja tähega **hilisema kuupäevaga rida → taaspüük** (nt 1125693 ACRSCH 29.07 ja 30.07 samade
+  mõõtmetega). Eri liigid või sama liik samal päeval → eraldi linnud, märgitud `needs_review` (KASITSI 88-2 … 88-5).
+  1993-le seda reeglit ei rakendatud (seal on üks juhtum, KASITSI 93-2).
+* **Taaspüükide lisainfo** (kõik aastad): Terje taaspüügilehe kellaaeg läheb väljundisse; kui rõngastust samal aastal
+  pole, võetakse liik/vanus/sugu taaspüügilehelt ja otsitakse rõngastust **varasemate aastate väljunditest**
+  (märkus „rõngastatud … (1987. a väljund, Acr sch)“, liigi erinevusel „LIIK ERINEB“). Sobitamine ainult numbri järgi.
+
+### 21.3 Tulemus
+* **2 070 lindu** (Koond 2 444, **−374**), **280 taaspüüki**, 24 `needs_review`.
+* Puudu: PARMAJ 168 (29/197), FICHYP 42 (5/47), SPISPI 26 (47/73), ERIRUB 25 (23/48), POEMON 12, POEPAL 12, PHYCOL 10,
+  JYNTOR 9 (1/10), FRICOE 9, TURPHI 7, APUAPU 6, STUVUL 6 (0/6), SYLATR 6, REGREG 5 jt. Sama muster: kevad (pesakastid,
+  väänkael, kuldnokapojad) ja sügis (siisike, tihased, pöialpoiss) puuduvad aruandeliinist.
+* Taaspüükidest 10 (7 rõngast) on 1987. a rõngad, liik klapib v.a 1085247 (1987 MOTALB / 1988 MOTFLA).
+  12 taaspüügil (11 rõngast) pole rõngastuskirjet üheski väljundis: H 197373, 197377, 197379, 197381, 197388 ACRARU on
+  1988 H-rõngaste vahemikus (197362–197400) → rõngastus puudub Terje lehelt; H 173905 ACRARU, 112048 EMBSCH,
+  112683 ACRSCI, 990486 ACRSCH; H 1733944 ja H 1917211 ACRARU võivad olla võõrad rõngad. P 22054 ACRARU on 1987 tabelis ilma täheta → 1987 suurte rõngaste numbrid on P-seeria (Ü2/Ü4).
+
+### 21.4 Aastatevaheline kontroll 1987–1993 (täiendab §19)
+Uus reegel (kõik aastad): kui rõngas on **sama numbri, tähe ja liigiga** juba varasema aasta väljundis, ei ole see uus lind,
+vaid taaspüük (rida liigub korduspüükidesse, märgitud `needs_review`). Ainus juhtum: **985187 ACRSCH** — 1987 tabelis
+29.07.1987, Terje 1988 rõngastuslehel 24.07.1988. 1989–1993 ei muutunud. Ülejäänud aastatevahelised kordused on eri linnud:
+* H 43729–43750: 1988 H-rästad/rähn vs 1992 ACRARU ilma täheta → eri seeriad (1992 ACRARU ilmselt P), KASITSI Ü4;
+* **H 186121**: 1987 LANCOL 18.08.1987 ja 1988 DENMAJ 04.09.1988 — sama täht, eri liik → üks on vale number (KASITSI 88-8);
+* 52–54 ja 1470250 nagu §19.
+
+### 21.5 Muutused 1989–1993 väljundis (uuesti jooksutatud, lindude ja taaspüükide arv sama)
+* „Rõngakood:tähed“: 1992 92 lindu, 1993 22 lindu (P/H Terje suurte rõngaste lehelt).
+* 1989: 43 taaspüügil, millel rõngastust pole, on nüüd liik Terje taaspüügilehelt; Terje taaspüükidel kellaaeg.
+* `kokkuvote.csv` ja `konfliktid.csv`: uus veerg TAB (1989–1993 tühi).
+
+| 2026-12-07 | 1987 („kõik koos“ tabel, Terje = koopia) ja 1988 (Terje) töödeldud; seeriatähed; ühe allika reegel; taaspüükide varasema aasta otsing | §20–21 |
