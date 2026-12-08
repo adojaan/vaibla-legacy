@@ -352,9 +352,17 @@ def clean_species(v, log, ref_):
         if v != (raw or "").strip().upper():
             log.append((ref_, "species", raw, v, "glyph cleanup"))
         return v
-    best = min(KNOWN, key=lambda k: lev(v, k))
-    if lev(v, best) <= 2:
-        log.append((ref_, "species", raw, best, f"nearest known code (lev={lev(v, best)})"))
+    # sorted(): KNOWN is a set, so without it a tie would be broken by string-hash
+    # order and change between runs (1988 "mot lab": MOTALB vs MOTFLA, both lev=2)
+    dists = {k: lev(v, k) for k in sorted(KNOWN)}
+    d = min(dists.values())
+    if d <= 2:
+        tied = [k for k in dists if dists[k] == d]
+        best = tied[0]
+        note = f"nearest known code (lev={d})"
+        if len(tied) > 1:
+            note += f"; TIE {'/'.join(tied)}, first alphabetically taken – check"
+        log.append((ref_, "species", raw, best, note))
         return best
     log.append((ref_, "species", raw, v, "UNRESOLVED"))
     return v
@@ -969,14 +977,108 @@ def write_template(out, year, merged, recap_rows):
         r = base_row(m, m["date"], "")
         r.update({"Mass": m["mass"], "Rasvasus": m["fat"], "Tiiva pikkus": m["wing"]})
         rows.append(r)
-    write_rows(os.path.join(out, f"vaibla_{year}_rongastused.csv"), rows, TEMPLATE_R)
+    clog = []
     krows = []
     for m, ring, date, srcs, notes, (h, mi) in recap_rows:
         r = base_row(m, date, "; ".join([f"taaspüük; allikas {srcs}"] + notes))
         r["Rõngakood:numbrid *"] = ring
         r["Kellaaeg"] = f"{int(h):02d}:{int(mi or 0):02d}" if (h or "").isdigit() else ""
         krows.append(r)
+    apply_corrections(year, rows, krows, clog)
+    write_rows(os.path.join(out, f"vaibla_{year}_rongastused.csv"), rows, TEMPLATE_R)
     write_rows(os.path.join(out, f"vaibla_{year}_korduspyygid.csv"), krows, TEMPLATE_K)
+    write_rows(os.path.join(out, f"vaibla_{year}_kasitsi_parandused.csv"), clog,
+               ["staatus", "leht", "tähed", "number", "kuupäev", "väli", "vana", "uus",
+                "põhjus", "kes"])
+
+
+# ------------------------------------------------- manual corrections (LOG §26)
+# Kept in the Google Sheet "Vaibla vanad andmed – parandused" (tabs Parandused,
+# Lisatud linnud), exported by scripts/05_fetch_corrections.sh to ref/parandused/.
+CORR_DIR = P("ref", "parandused")
+
+
+def _corr(tab):
+    path = os.path.join(CORR_DIR, tab + ".csv")
+    if not os.path.exists(path):
+        return []
+    rows = read_sheet_csv(path)
+    return [{k.strip(): (v or "").strip() for k, v in r.items() if k != "_row"} for r in rows
+            if any((v or "").strip() for k, v in r.items() if k != "_row")]
+
+
+def corr_species(v):
+    """'Acr sch', 'ACRSCH', 'kõrkja-roolind 12430' -> 'Acr sch'."""
+    v = v.strip()
+    if re.fullmatch(r"[A-Za-z]{6}", v):
+        return sp33(species(v.upper()))
+    if re.fullmatch(r"[A-Za-z]{3} [A-Za-z]{3}", v):
+        return sp33(species(v.replace(" ", "").upper()))
+    return v
+
+
+def apply_corrections(year, rows, krows, log):
+    """Apply the confirmed rows of the corrections sheet to this season's output
+    rows (template column names). A row whose 'Vana väärtus' is given but does not
+    match the current value is not applied and is logged instead."""
+    sheets = {"rõngastused": rows, "korduspüügid": krows}
+    for c in _corr("Parandused"):
+        if c.get("Aasta") != str(year):
+            continue
+        entry = {"leht": c.get("Leht", ""), "tähed": c.get("Rõngakood:tähed", ""),
+                 "number": c.get("Rõngakood:numbrid", ""), "kuupäev": c.get("Kuupäev", ""),
+                 "väli": c.get("Väli", ""), "vana": c.get("Vana väärtus", ""),
+                 "uus": c.get("Uus väärtus", ""), "põhjus": c.get("Põhjus / allikas", ""),
+                 "kes": c.get("Kes", "")}
+        if c.get("Staatus", "").lower() == "ootel":
+            log.append({"staatus": "ootel, rakendamata", **entry})
+            continue
+        target = sheets.get(entry["leht"].lower(), rows)
+        hits = [r for r in target
+                if r["Rõngakood:numbrid *"].lstrip("0") == entry["number"].lstrip("0")
+                and r["Rõngakood:tähed"].upper() == entry["tähed"].upper()
+                and (not entry["kuupäev"] or r["Kuupäev *"] == entry["kuupäev"])]
+        if len(hits) != 1:
+            log.append({"staatus": f"EI RAKENDATUD: {len(hits)} sobivat rida", **entry})
+            continue
+        r, field = hits[0], entry["väli"]
+        if field.upper() == "KUSTUTA":
+            target.remove(r)
+            log.append({"staatus": "rakendatud (rida kustutatud)", **entry})
+            continue
+        key = next((k for k in r if k.rstrip(" *").lower() == field.rstrip(" *").lower()), None)
+        if key is None:
+            log.append({"staatus": "EI RAKENDATUD: tundmatu väli", **entry})
+            continue
+        if entry["vana"] and r[key] != entry["vana"]:
+            log.append({"staatus": f"EI RAKENDATUD: praegune väärtus '{r[key]}'", **entry})
+            continue
+        new = corr_species(entry["uus"]) if key == "Liik *" else entry["uus"]
+        entry["vana"] = r[key]
+        r[key] = new
+        r["Märkused"] = "; ".join(x for x in [r["Märkused"], f"käsitsi parandus: {key} "
+                                  f"'{entry['vana']}' -> '{new}' ({entry['põhjus']})"] if x)
+        log.append({"staatus": "rakendatud", **entry})
+    for c in _corr("Lisatud linnud"):
+        if c.get("Aasta") != str(year) or c.get("Staatus", "").lower() == "ootel":
+            continue
+        target = krows if c.get("Leht", "").lower() == "korduspüügid" else rows
+        r = {k: "" for k in (TEMPLATE_K if target is krows else TEMPLATE_R)}
+        r.update({"Rõngakood:tähed": c.get("Rõngakood:tähed", ""),
+                  "Rõngakood:numbrid *": c.get("Rõngakood:numbrid", ""),
+                  "Liik *": corr_species(c.get("Liik", "")), "Sugu": c.get("Sugu", "") or "U",
+                  "Vanus *": c.get("Vanus", "") or "2", "Kuupäev *": c.get("Kuupäev", ""),
+                  "Kellaaeg": c.get("Kellaaeg", ""), "Mass": c.get("Mass", ""),
+                  "Rasvasus": c.get("Rasvasus", ""), "Tiiva pikkus": c.get("Tiiva pikkus", ""),
+                  "Asukoht": SITE[0], "Asukoht laiuskraad *": SITE[1],
+                  "Asukoht pikkuskraad *": SITE[2],
+                  "Märkused": "; ".join(x for x in [c.get("Märkused", ""),
+                                        f"käsitsi lisatud ({c.get('Allikas', '')})"] if x)})
+        target.append(r)
+        log.append({"staatus": "lisatud", "leht": c.get("Leht", "") or "Rõngastused",
+                    "tähed": r["Rõngakood:tähed"], "number": r["Rõngakood:numbrid *"],
+                    "kuupäev": r["Kuupäev *"], "väli": "", "vana": "", "uus": r["Liik *"],
+                    "põhjus": c.get("Allikas", ""), "kes": c.get("Kes", "")})
 
 
 def write_rows(path, rows, fields=None):

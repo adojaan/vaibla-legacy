@@ -31,8 +31,12 @@ python3 scripts/02_dbf_overview.py data/interim/dbf_csv         # ülevaade, all
 python3 scripts/03_xlsx_to_csv.py raw/ocr/Vaibla1991_1.xlsx data/interim/ocr
 # 2001-2008: raw/xls2000/*.xls (Drive 2000d, gitist väljas) -> Excelis xlsx-iks -> data/interim/xlsx2000
 for f in data/interim/xlsx2000/*.xlsx; do python3 scripts/03_xlsx_to_csv.py "$f" data/interim/xls2000_csv; done
-python3 scripts/10_build_year.py 1991                          # ühendamine -> data/out/1991
+bash scripts/05_fetch_corrections.sh                            # parandustabel (Google Sheet) -> ref/parandused/ (LOG §26)
+python3 scripts/10_build_year.py 1991                          # ühendamine + käsitsi parandused -> data/out/1991
 python3 scripts/11_build_haademeeste.py                         # SUPER KOHT=H eraldi -> data/out/haademeeste
+python3 scripts/12_year_sheets.py 1987 1988                     # malli veerud, _Liigid id -> data/out/sheets/<a>/*.tsv
+# Windows PowerShell (Excel): .\scripts\12_year_sheets_excel.ps1 1987 1988  -> Vaibla_tabel_<a>.xlsx (mall + Info/Koond/DailyPivot)
+# Drive'i failide id-d: ref/drive_tabelid.csv; värskendamine samade linkidega: LOG §26.3
 # aastad järjest 1987 ... 1993: taaspüükide rõngastust otsitakse varasemate aastate väljundist
 python3 scripts/20_ocr_accuracy.py 1991                         # OCR täpsus vs DBF
 python3 scripts/21_check_repeats.py 1992                        # teise aasta korduste väljade võrdlus

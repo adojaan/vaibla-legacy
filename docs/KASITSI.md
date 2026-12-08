@@ -14,6 +14,7 @@ Masina täisnimekirjad: `data/out/<aasta>/vaibla_<aasta>_konfliktid.csv` (veerg 
 | Ü4 | **Lühikesed rõnganumbrid ilma seeriatäheta** Terje „suurte rõngaste“ lehtedel. 1989 punaselg-õgijad 51–69 (Kristjan: õgijad olid P-rõngastega). 1990 kanakull 52, 1992 händkakk 53, 54, raudkull 7, 8, täpikhuik 37, 39, 1991 sinikael-part 27303, raudkull 473406 jt. Samad numbrid kordusid eri aastatel eri liikidel, seega on need eri seeriad. Täht ja täispikk rõngakood tuleb leida mujalt. Lisaks: H 43729–43750 on 1988 rästad/rähn (H-täht Terjel) ja 1992 rästas-roolinnud ilma täheta (ilmselt P). | P-seeria nimekiri / päevik | lahtine |
 | Ü5 | Koond = ainult rõngastused (Kristjan, 2026-12-07). Kontrollitud 1987–1993: varasema aasta lind (sama number, täht ja liik) uue rõngastusena oli ainult **985187** (88-9, parandatud reegliga, LOG §21.4). Ülejäänud aastatevahelised kordused on eri linnud: Ü4 lühikesed numbrid, 91-6, 88-8. | — | kontrollitud |
 | Ü6 | **Taaspüük enne rõngastust** (kuupäevaviga ühes kahest): 1989 1123607, 1132392, 1132896; 1990 1384998, 1384999; 1991 1497026 (aasta 1919); 1992 1491717; 2004 XB 06571. Leitud väljundite võrdlusest (taaspüügi kuupäev < rõngastuse kuupäev). | paber | lahtine |
+| Ü7 | **Rõngastused ilma kuupäevata** (mallis on Kuupäev kohustuslik; aastatabeli DailyPivotis veerg „kuupäev puudub“): 1989 hüüp 8251, 1990 kanakull 52 (vt Ü4), 1991 kõrkja-roolind 1498549. Kuupäev tuleb leida paberilt ja kirjutada parandustabelisse (Väli = Kuupäev). | päevik / suurte rõngaste lehed | lahtine |
 
 ## 1991
 

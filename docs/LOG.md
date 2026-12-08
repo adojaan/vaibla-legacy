@@ -738,3 +738,74 @@ päevamurd: teisendatud ISO kuupäevaks ja HH:MM-iks.
 * 1987: kõigi pääsukeste vanus „lv“ → 2. Noor/vana suhet 1987 kohta arvutada ei saa.
 
 | 2026-12-08 | Häädemeeste eraldi; rõngaseeriate lünkade kontroll; pääsukeste väljavõte 1987–2026 | §23–25 |
+
+## 26. Aastatabelid Google Sheetsis ja parandustabel (2026-12-08)
+
+Eesmärk: iga vana aasta jaoks tänapäevaste „Vaibla tabel YYYY“ failide sarnane Sheet, kus andmed on uusima malli
+„Rongastusaruande_pohi_20260921_rongastajale“ kujul (kõik abitabelid ja valideerimised alles), ning käsitsi parandused
+jõuavad väljunditesse automaatselt.
+
+### 26.1 Ehitus
+
+* `scripts/12_year_sheets.py <aastad>` → `data/out/sheets/<aasta>/{rongastused,korduspyygid,koond,info}.tsv` (gitist väljas).
+  Liik teisendatakse malli `_Liigid` id-ks („<nimetus> <EURING>“, `_Liigid` CSV veerg 6). Kuus liiki, mida mall teisiti
+  nimetab, on `ref/template_species_override.csv`-s (sh *Hir del* → „suitsu- ja räästapääsukese hübriid 90100“). Read on
+  sorditud rõngakoodi järgi (tähed, number arvuna, kuupäev). Rõngakood:numbrid on mallis arvuveerg, seega eesnull kaob;
+  see märgitakse Märkustesse. Kõigil 15 aastal ei jäänud ühtegi teisendamata liiki.
+* `scripts/12_year_sheets_excel.ps1 <aastad>` (Excel COM) avab malli ainult lugemiseks ja täidab Rõngastused ja
+  Korduspüügid alates teisest reast. Tekst kirjutatakse tekstivormingus, arvud (numbrid, koordinaadid, mass, tiib)
+  arvudena. Lisatakse lehed **Info** (esimeseks: allikad, arvud, märkused, aasta KASITSI read ning hoiatus „ära paranda
+  siin“), **Koond** (Koondi arv liigi kaupa vs `COUNTIF` andmetest, vahe; KOKKU rida) ja tühi **DailyPivot**.
+  Tulemus: `data/out/sheets/<aasta>/Vaibla_tabel_<aasta>.xlsx`.
+* Drive: kaust „Vaibla tabelid 1987-2008 (ühtlustatud)“ Vaibla kaustas. xlsx laaditi üles Google Sheetsiks pealkirjaga
+  „Vaibla tabel YYYY (ühtlustatud)“. Kõik id-d on failis `ref/drive_tabelid.csv`.
+* DailyPivot (lisatud Sheetsis, valemid): B3 `QUERY({Liik, ISO-kuupäev}, "… group by Col1 pivot Col2")`, kus kuupäev on
+  tekstist dd.mm.yyyy tehtud yyyy-mm-dd, et veerud oleksid ajajärjekorras (tühi kuupäev → veerg „kuupäev puudub“).
+  A4 `MAP(COUNTIF)` annab lindude arvu liigi kohta. Rida 1 `BYCOL(COUNT)` annab liikide arvu päevas, rida 2 `BYCOL(SUM)`
+  lindude arvu päevas. A1/A2 on liike ja linde kokku.
+* Kontroll: kõigi 15 faili DailyPivot A1/A2 = kohalik liikide ja ridade arv (1987 38/1127 … 2008 59/2968). Kuupäevad on
+  järjekorras ja vigu ei ole. Koondi leht arvutub (1993 kontrollitud: 1000 vs 1001).
+* Leitud: kolmel rõngastusel puudub kuupäev (KASITSI Ü7).
+
+### 26.2 Parandused: üks parandustabel, mitte aastatabelid
+
+Aastatabelid on **väljund**: need ehitatakse iga kord uuesti, seega neis tehtud käsitsi muudatused läheksid kaduma.
+Parandused tehakse Google Sheetis „Vaibla vanad andmed – parandused“ (id `19t4wg7VUvtSC-KDbRDRBacOGMTzeZ0obutdz2poR8OA`).
+Selles on lehed Juhend, Parandused ja Lisatud linnud ning valideerimised (aasta, leht, väli, staatus).
+* `scripts/05_fetch_corrections.sh` ekspordib tabeli rclone'iga ja kirjutab `ref/parandused/Parandused.csv` ning
+  `ref/parandused/Lisatud linnud.csv`.
+* `10_build_year.py` (`apply_corrections`) loeb need iga aasta ehitamisel:
+  * Lind leitakse aasta, lehe, tähe ja numbri järgi (eesnullid ei loe), soovi korral ka kuupäeva järgi.
+  * Väli on malli veeru nimi või KUSTUTA. Staatus „ootel“ jäetakse vahele.
+  * Kui „Vana väärtus“ on antud ja ei klapi, rida ei rakendata.
+  * Liigi võib anda koodina (HIRRUS / Hir rus).
+  * Rakendatud muutus lisab Märkustesse „käsitsi parandus: …“.
+  * Lisatud linnud lisatakse vastavale lehele.
+  * Aruanne kirjutatakse faili `data/out/<aasta>/vaibla_<aasta>_kasitsi_parandused.csv`.
+* Tabel on praegu tühi. Kõigi aastate uuesti ehitamisel jäid lindude ja taaspüükide arvud samaks.
+
+### 26.3 Värskendamine (lingid jäävad samaks)
+
+1. Lisa parandused tabelisse.
+2. `PARANDUSED_ID=… bash scripts/05_fetch_corrections.sh`.
+3. `10_build_year.py` aastad järjest (1987 → 2008), seejärel `12_year_sheets.py` ja `12_year_sheets_excel.ps1`.
+4. Drive'is ei saa faili sisu asendada, seega uut faili üles laadida ei tohi: link muutuks. Selle asemel:
+   * laadi xlsx üles ajutise Sheetina;
+   * kopeeri selle lehed Rõngastused, Korduspüügid, Koond ja Info olemasolevasse aastatabelisse
+     (`copy_sheet_to_another_spreadsheet`);
+   * asenda andmed väärtustena (`copyPaste PASTE_VALUES`);
+   * kustuta ajutised lehed.
+
+   DailyPivoti valemid jäävad alles ja arvutuvad uuesti.
+
+### 26.4 Viga: OCR-liigi lähim kood ei olnud deterministlik
+
+`clean_species` valis lähima teadaoleva koodi `min(KNOWN, …)` abil. KNOWN on hulk, seega võrdse kaugusega kandidaatidest
+otsustas Pythoni sõnede räsi järjekord, mis muutub käivituskorrast käivituskorrani. 1988 Terje Taaspüügid rida 100
+„mot lab“ on mõlemast kandidaadist kaugusel 2: ühel käivitusel tuli MOTALB, teisel MOTFLA. Nüüd sorteeritakse kandidaadid
+ja võrdsuse korral võetakse tähestikus esimene. Aruandesse (`ocr_parandused`) kirjutatakse „TIE MOTALB/MOTFLA … check“.
+„mot lab“ → MOTALB sobib ka 1987. a rõngastusega (1085247 *Mot alb*). Kontroll: kõik 15 aastat ehitati kahe eri
+`PYTHONHASHSEED`-iga ja väljundid olid baidi täpsusega samad. Juba üles laaditud 1988. a Sheetis parandati see üks rida
+(liik linavästrik, märkusest kadus „LIIK ERINEB“).
+
+| 2026-12-08 | Aastatabelid 1987–2008 Sheetsis (mall + Info/Koond/DailyPivot); parandustabel ja `apply_corrections`; OCR-liigi võrdsuse deterministlik valik | §26 |
