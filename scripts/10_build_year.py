@@ -936,9 +936,13 @@ def earlier_ringings(year):
         path = P("data", "out", str(y), f"vaibla_{y}_rongastused.csv")
         if y >= year or not os.path.exists(path):
             continue
+        der = derived_letters(y)
         for r in read_csv(path):
-            found[r["Rõngakood:numbrid *"]] = (r["Kuupäev *"], y, r["Liik *"],
-                                                r["Rõngakood:tähed"])
+            n, t = r["Rõngakood:numbrid *"], r["Rõngakood:tähed"]
+            # compare with the letter of the sources, not one filled in by LOG §27
+            if (n, r["Liik *"]) in der or (t == "X" and x_rule(n, y)):
+                t = ""
+            found[n] = (r["Kuupäev *"], y, r["Liik *"], t)
     return found
 
 
@@ -985,11 +989,60 @@ def write_template(out, year, merged, recap_rows):
         r["Kellaaeg"] = f"{int(h):02d}:{int(mi or 0):02d}" if (h or "").isdigit() else ""
         krows.append(r)
     apply_corrections(year, rows, krows, clog)
+    llog = apply_ring_letters(year, rows, krows)
+    write_rows(os.path.join(out, f"vaibla_{year}_rongatahed.csv"), llog,
+               ["leht", "number", "liik", "taht", "reegel", "toend", "kontrolli"])
     write_rows(os.path.join(out, f"vaibla_{year}_rongastused.csv"), rows, TEMPLATE_R)
     write_rows(os.path.join(out, f"vaibla_{year}_korduspyygid.csv"), krows, TEMPLATE_K)
     write_rows(os.path.join(out, f"vaibla_{year}_kasitsi_parandused.csv"), clog,
                ["staatus", "leht", "tähed", "number", "kuupäev", "väli", "vana", "uus",
                 "põhjus", "kes"])
+
+
+# ------------------------------------------------- ring-series letters (LOG §27)
+def x_rule(number, year):
+    """Old X series (smallest rings), written without a letter: 7-digit numbers, and
+    6-digit 950000-999999 up to 1988, before the series reached 1 000 000."""
+    return number.isdigit() and (len(number) == 7 or (len(number) == 6 and int(number) >= 950000
+                                                      and year <= 1988))
+
+
+def apply_ring_letters(year, rows, krows):
+    """Fill an empty Rõngakood:tähed from ref/rongatahed.csv (scripts/13_ring_letters.py)
+    or the X rule. A letter from a source or a manual correction is never changed.
+    Returns the log of the non-X letters (step 13 ignores these as evidence)."""
+    path = P("ref", "rongatahed.csv")
+    table = {(r["number"], r["liik"]): r for r in read_csv(path)
+             if r["aasta"] == str(year)} if os.path.exists(path) else {}
+    log = []
+    for leht, target in (("Rõngastused", rows), ("Korduspüügid", krows)):
+        for r in target:
+            n = r["Rõngakood:numbrid *"].strip()
+            if r["Rõngakood:tähed"].strip() or not n:
+                continue
+            t = table.get((n, r["Liik *"]))
+            if t:
+                r["Rõngakood:tähed"] = t["taht"]
+                note = f"rõngatäht {t['taht']} tuletatud ({t['reegel']}: {t['toend']})"
+                if t["kontrolli"]:
+                    note += f" – KONTROLLI: {t['kontrolli']}"
+                log.append({"leht": leht, "number": n, "liik": r["Liik *"], **{
+                    k: t[k] for k in ("taht", "reegel", "toend", "kontrolli")}})
+            elif x_rule(n, year):
+                r["Rõngakood:tähed"] = "X"
+                note = ""                 # the default; documented in LOG §27 and Info
+            else:
+                continue
+            parts = [p for p in r["Märkused"].split("; ")
+                     if p != "rõngaseeria vana tähis teadmata (mitte x)"]
+            r["Märkused"] = "; ".join(parts + [note] * bool(note))
+    return log
+
+
+def derived_letters(year):
+    """(number, species) whose letter apply_ring_letters filled in that season."""
+    path = P("data", "out", str(year), f"vaibla_{year}_rongatahed.csv")
+    return {(r["number"], r["liik"]) for r in read_csv(path)} if os.path.exists(path) else set()
 
 
 # ------------------------------------------------- manual corrections (LOG §26)

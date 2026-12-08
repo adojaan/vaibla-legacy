@@ -1,0 +1,28 @@
+Seeria,Mõõdud [mm],Materjal
+"X (XA, XB, jne.)","2,5 x 5,0 ",Alumiinium
+"C (CA, CB, jne.)","2,3 x 5,0 ",Alumiinium
+"V (VA, VB, jne.)","2,5 x 5,0 ",Alumiinium
+VT,"2,5 x 5,0 ",Teras
+PA,"3,0 x 7,0 ",Alumiinium
+PS,"3,5 x 3,5 ","Alumiinium, spetsiaalrõngas piiritajale ja jäälinnule"
+P,"3,5 x 5,0",Alumiinium
+PT,"3,3 x 7,0 ",Teras
+H,"4,2 x 6,0",Alumiinium
+HK,"4,2 x 7,0 ",Alumiinium
+HT,"4,2 x 7,0 ",Teras
+MH,"5,5 x 7,0 ",Alumiinium
+MH*,"5,5 x 8,5 ",MH Teras
+G,6 x madal,"Alumiinium, spetsiaalrõngas värbkakule"
+U,"7,0 x 9,0",Alumiinium
+UT,"7,0 x 9,0",Teras
+F,8 x madal,"Alumiinium, spetsiaalrõngas laanekakule"
+E,"8,0 x 9 ",Alumiinium
+ET,"9,0 x 10 ",Teras
+"T,TA",11 x 10 ,Alumiinium
+TT,11 x 10 ,Teras
+L,13 x 11 ,Alumiinium
+LT,13 x 11 ,Teras
+R,15 x 13 ,Alumiinium
+A,18 x 13,Alumiinium
+S,20 x 13,Alumiinium
+SA,27 x 13,Alumiinium

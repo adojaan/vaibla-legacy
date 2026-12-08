@@ -69,7 +69,7 @@ def kasitsi(year):
         named = re.search(rf"\b{year}\b", cells[1])
         if section == str(year) or (section == "2001–2008" and named) \
                 or (section and section.startswith("Kõiki") and named):
-            out.append([c.replace("**", "") for c in cells])
+            out.append([c.replace("**", "").replace("<br>", " ") for c in cells])
     return out
 
 
@@ -94,7 +94,9 @@ def main(years):
                 r["Rõngakood:numbrid *"] = n.lstrip("0")
             return [r.get(c, "") for c in cols]
 
-        key = lambda r: (r["Rõngakood:tähed"], int(r["Rõngakood:numbrid *"] or 0),
+        # rings without a letter last (as a Google Sheets sort puts empty cells)
+        key = lambda r: (not r["Rõngakood:tähed"], r["Rõngakood:tähed"],
+                         int(r["Rõngakood:numbrid *"] or 0),
                          r["Kuupäev *"][6:] + r["Kuupäev *"][3:5] + r["Kuupäev *"][:2])
         ring = sorted(by.read_csv(os.path.join(src, f"vaibla_{year}_rongastused.csv")), key=key)
         rec = sorted(by.read_csv(os.path.join(src, f"vaibla_{year}_korduspyygid.csv")), key=key)
@@ -125,6 +127,13 @@ def main(years):
                 ["Märkused-veerg", "allikad: X = DBF, ACRO = Acrocephalus-projekti DBF, TERJE = Terje "
                  "uussisestus, TAB = hooaja tabel, OCR/OCR2 = skännitud aruanne; edasi vastuolud ja "
                  "parandused. Täpne päritolu: repo data/out/%d/." % year],
+                ["Rõngakood:tähed", "Allikates oli täht ainult osal suurtel rõngastel. Puuduv täht on "
+                 "tuletatud (LOG §27): 7-kohaline number (ja 1987–88 6-kohaline 95xxxx–99xxxx) = "
+                 "vana X-seeria, mis kirjutati täheta. Suurtel rõngastel tuleb täht sama või lähedase "
+                 "jada täheliste rõngaste põhjal teistel aastatel (ka 2015–2026 andmetest) ja liigi "
+                 "lubatud rõngasuuruse järgi (rõngastuskeskuse tabel \"Rõngastamiseks lubatud "
+                 "rõngaseeriad\"). Neil on Märkustes \"rõngatäht … tuletatud (reegel: tõend)\"; "
+                 "\"KONTROLLI\" = kahtlane. Täheta jäänud: vt KASITSI Ü4, Ü8, Ü9."],
                 ["Kellaaeg", "Toonane kohalik aeg (päikese-, vööndi- või Moskva aeg), ei ole "
                  "ühtlustatud tänapäeva suveajaga (LOG §16)."],
                 ["Ära paranda siin", "See fail genereeritakse uuesti. Parandused ja puuduvad linnud "

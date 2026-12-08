@@ -809,3 +809,93 @@ ja võrdsuse korral võetakse tähestikus esimene. Aruandesse (`ocr_parandused`)
 (liik linavästrik, märkusest kadus „LIIK ERINEB“).
 
 | 2026-12-08 | Aastatabelid 1987–2008 Sheetsis (mall + Info/Koond/DailyPivot); parandustabel ja `apply_corrections`; OCR-liigi võrdsuse deterministlik valik | §26 |
+
+## 27. Rõngaseeria tähed (Rõngakood:tähed) vanadel rõngastel (2026-12-08)
+
+Kristjani tähelepanek: 1990. aastate ja 2000. aastate alguse failides puudub rõngastel sageli seeriatäht.
+
+### 27.1 Seeriate põhimõte (Kristjan, 2026-12-08)
+
+* Kõige väiksemate rõngaste seeria **X** oli tegelikult ilma täheta. Need rõngad võivad igal pool olla ilma täheta.
+  Neid pandi kõigile väikestele lindudele, käblikust ja pöialpoisist kuni rasvatihaseni.
+* Järgmine suurus oli **P** (puukoristaja, rästas-roolind, punaselg-õgija jt). Tänapäeval on selle asemel PA ja
+  terasest PT, kuid vanu P-rõngaid on pandud ka viimastel aastatel.
+* Järgmine suurus oli **H**, tänapäeval HK, jne.
+* Esimene täht on suurus. Teine täht **T** tähendab terast (PT, HT …). Erand on eriseeria **MH**, mis on alati olnud
+  kahetäheline.
+* Tänapäevased seeriad ja liikidele lubatud suurused on Sheetis „Seeriad“ (`1MQ2J8cZf6SFxc5LfxEPsg4Blu_9wPzmbWHyxr2y2P-k`,
+  lehed Seeriad ja Liigid). Need eksporditi Windowsi rclone'iga (`rclone backend copyid gdrive: <id> <kaust>
+  --drive-export-formats xlsx`, sest WSL-i rclone on vana) ja puhastati failideks `ref/seeriad.csv` (28 seeriat) ja
+  `ref/seeriad_liigid.csv` (404 liiki: EURING, 3+3, nimed, lubatud seeria(d)).
+
+### 27.2 Otsingu järjekord (`scripts/13_ring_letters.py`)
+
+Allikas kirjutatud tähte ei muudeta kunagi. Tõendiks sobivad ainult **allikas kirjutatud** tähed: kõigi vanade aastate
+väljundid (selle sammu lisatud tähed loetakse tühjaks) ja tänapäevane tabel „Kõik Vaibla rõngastused 2015–2026“
+(`data/interim/modern`, §25). Viimases on palju vanu suurte rõngaste seeriaid, mis on siiani kasutusel.
+
+| Reegel | Tingimus | Täht |
+|---|---|---|
+| K | käsitsi tabel `ref/rongatahed_kasitsi.csv` (praegu: 1989 punaselg-õgijad 51–69 → P, Kristjan; KASITSI Ü4) | tabelist |
+| X1 | 7-kohaline number | X |
+| X2 | 6-kohaline number 950000–999999 kuni 1988 (X-seeria enne 1 000 000; jätk 1046501 … 1987) | X |
+| B | sama rõngarida: tähega rõngas, sama kohtade arv, ≤10 numbri ja ≤15 hooaja kaugusel. Eelistatakse sobivat kandidaati (sama liik või liigile lubatud suurus); muu liigi rõngas ainult siis, kui sobivat pole 1000 numbri sees | kandidaadi täht |
+| S | sama seeria lähedal: tähega rõngas, sama kohtade arv, ≤50 000 numbri ja ≤15 hooaja kaugusel, sama liik või liigile lubatud suurus; lähim võidab | kandidaadi täht |
+| J | eelnevalt lahendatud rõngarea jätk (≤10 numbrit, ≤5 hooaega; korduvalt) | sama |
+| L | ainult liigi järgi, kui liigile lubatud suurused on kõik üks perekond ja see pole X (nt täpikhuik → MH); numbrit pole kinnitatud | perekonna täht |
+
+* Suuruse perekond on esimene täht. Erandid: MH; X, C ja V loetakse X-perekonnaks; SA.
+* Naabrireeglid (B, S, J) nõuavad vähemalt 4-kohalist numbrit. 1–2-kohalised numbrid (Acc gen 52, Str ura 53–54,
+  Acc nis 7–8) andsid valesid naabreid.
+* Märkused, kui midagi on kahtlast (`kontrolli`):
+  * seeria perekond ei sobi liigile ja tõendiks on muu liigi rõngas;
+  * lähedal on ka teise sobiva seeria rõngas („lähedal ka seeria …“);
+  * X-rõngas liigil, kellel on alla 5 X-rõngaga linnu („liik või number vale?“).
+* Väljund `ref/rongatahed.csv` (ainult mitte-X read: aasta, number, liik, täht, reegel, tõend, kontrolli). X-reeglid
+  on koodis (`x_rule`). Teine käivitus annab sama tabeli (püsipunkt).
+* `10_build_year.py` (`apply_ring_letters`) täidab tähe Rõngastustes ja Korduspüükides. Mitte-X täidetud tähe kohta
+  lisatakse Märkustesse „rõngatäht P tuletatud (S: …)“ ja vajaduse korral „– KONTROLLI: …“. Vana märkus „rõngaseeria vana
+  tähis teadmata (mitte x)“ eemaldatakse. Aruanne kirjutatakse faili `data/out/<aasta>/vaibla_<aasta>_rongatahed.csv`.
+* Terje 1992–93 lehtedel oli X-seeria kirjutatud „X“-ina, teistes allikates tühjana. Nüüd on kõik X-rõngad ühtlaselt
+  tähega X, mis vastab mallile ja tänapäevasele kasutusele.
+* Toorandmete vahefailid (`data/interim`) jäid muutmata, et päritolu oleks jälgitav. Tähed lisatakse ainult väljundisse:
+  impordi-CSV-d, aastatabelid ja Sheetsid.
+
+### 27.3 Tulemus
+
+* 47 320 rõngast said tähe:
+
+  | Reegel | Rõngaid |
+  |---|---|
+  | X1 | 45 991 |
+  | X2 | 659 |
+  | S | 588 |
+  | B | 46 |
+  | K | 19 |
+  | J | 6 |
+  | L | 2 |
+
+* Mitte-X tähti oli 661 (reeglid K, B, S, J ja L): P 391, H 252, MH 8, U 6, T 3, R 1.
+* Kontrollida tuleb 18 rida (KASITSI Ü8).
+* Tähe saamata jäi 9 rõngast (`data/out/kontroll/rongatahed_lahtised.csv`):
+  * 1988 98474 ja 98478 on ilmselt X 980474 ja 980478; 112048 ja 112683 on 7-kohalised numbrid, millest puudub
+    number (KASITSI Ü9);
+  * 1990 Acc gen 52, 1992 Str ura 53–54 ja Acc nis 7–8: liigile sobib mitu suurust ja number on liiga lühike.
+* Uuesti ehitamisel jäid read ja kõik muud väljad samaks. Muutusid ainult Rõngakood:tähed ja Märkused.
+* `23_ring_gaps.py` loeb rõngaplokid nüüd koos tähtedega. Plokid liitusid mõistlikult (P 43551–43800 1991–2001;
+  U 473401–473419; T 27301–27305; MH 21331–21344; R 8251–8255). Lünki jäi 192 (KASITSI R-1).
+* Tänapäevases tabelis 2015–2026 on 157 vana 7-kohalist rõngast ilma täheta. Neid ei muudetud, sest see tabel ei
+  kuulu selle töö väljundisse.
+
+### 27.4 Sheetsi värskendamine
+
+* Aastatabelite Info lehele lisati rida „Rõngakood:tähed“. Seal on lühidalt reeglid ja viide KASITSI Ü4, Ü8 ja Ü9-le.
+* `scripts/14_refresh_book.ps1 <out.xlsx> <aastad>` teeb ainult andmetega töövihiku, kus iga aasta kohta on lehed
+  R<aasta> (Rõngastused), K<aasta> (Korduspüügid) ja I<aasta> (Info). Ühised funktsioonid on failis
+  `scripts/sheets_common.ps1`.
+* Viga parandatud: `Read-Tsv` tagastas ühe reaga failist (ainult päis, 1993 Korduspüügid) rea asemel lahtrid. Seetõttu
+  oli 1993 Sheeti Korduspüükide A-veerus päise tähed. Värskendus tühjendab lehe ja kirjutab selle üle.
+* Värskendusfailid laaditi Drive'i ajutise Sheetina. Iga aasta lehed kopeeriti olemasolevasse aastatabelisse, andmed
+  kleebiti väärtustena (`PASTE_VALUES`) ja ajutised lehed kustutati. Lingid jäid samaks.
+
+| 2026-12-08 | Rõngaseeria tähed vanadel rõngastel: `13_ring_letters.py` (K/X1/X2/B/S/J/L), `apply_ring_letters`; ref/seeriad*; 47 320 tähte, 9 lahtist, 18 kontrollida; Sheetsid värskendatud samade linkidega | §27 |

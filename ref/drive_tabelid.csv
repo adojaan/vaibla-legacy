@@ -1,18 +1,18 @@
-aasta,pealkiri,spreadsheet_id
-kaust,Vaibla tabelid 1987-2008 (ühtlustatud),1NyjvVrdiyKk7Lh6wWsolVxqygcUj6-Gf
-parandused,Vaibla vanad andmed – parandused,19t4wg7VUvtSC-KDbRDRBacOGMTzeZ0obutdz2poR8OA
-1987,Vaibla tabel 1987 (ühtlustatud),1BquZdFwoqwkwSqPo7MvGyD9ap1HAZzO4so6Bpezg_uk
-1988,Vaibla tabel 1988 (ühtlustatud),1gVtZ7AzqcGK3_iFLIOndfgFVFuPcgruCyeuTwgeaxUk
-1989,Vaibla tabel 1989 (ühtlustatud),1c19qtZ8bPA8W7w-kLelD6LmuSXtjRXIlNp10_fYk2TQ
-1990,Vaibla tabel 1990 (ühtlustatud),19keR4b7bIJGbBLENk6Ea3qMXmrtqs0lYubjccont4gI
-1991,Vaibla tabel 1991 (ühtlustatud),1ZxZtlgzZr2UNWkDTGGndgfVKi-Lv9_L0DzwnoZXAsdo
-1992,Vaibla tabel 1992 (ühtlustatud),1V6bYgK06QdWg67i4P6Qi77JwJSvu5fgBUtoTnXEsUC0
-1993,Vaibla tabel 1993 (ühtlustatud),1U7BtzjgZrUxeRJkYFBOZUPG_e6PX0-sWvraWhKkYlXw
-2001,Vaibla tabel 2001 (ühtlustatud),1r-0NRR6ihhLXQPu4JVyNbFqLJRU8MUZUhgbxBpgCTAM
-2002,Vaibla tabel 2002 (ühtlustatud),1wil3z-xnDbqVSliGtpyhiQk6gdFCf7Gg35sXolI3iPw
-2003,Vaibla tabel 2003 (ühtlustatud),1WutY0UtbdY6nzIAJj-Qkpkz61c_DReoc2kP_PxwUoFg
-2004,Vaibla tabel 2004 (ühtlustatud),1QZi0qhyG7Fnzrclz6V61It5OHvaTGGv4EhgnKPM2Vms
-2005,Vaibla tabel 2005 (ühtlustatud),1FD6ua8ZGt9R3ffAnvZRN-aVcEwzcK1F6AXe3whG4tR0
-2006,Vaibla tabel 2006 (ühtlustatud),1Sk8ySMlwxqBzfs95hjvbd83vhocuHJYwZqEpY1oT3E0
-2007,Vaibla tabel 2007 (ühtlustatud),1sxDS_B79gKVksN3RSUwvY5W9qEnE3dZORFIcK21q-So
-2008,Vaibla tabel 2008 (ühtlustatud),1bYpWuYyRxrhYWC02nnJ3NZPbn0fuP6VW9S9lvXpO_yI
+aasta,pealkiri,spreadsheet_id,rongastused_gid,korduspyygid_gid,info_gid
+kaust,Vaibla tabelid 1987-2008 (ühtlustatud),1NyjvVrdiyKk7Lh6wWsolVxqygcUj6-Gf,,,
+parandused,Vaibla vanad andmed – parandused,19t4wg7VUvtSC-KDbRDRBacOGMTzeZ0obutdz2poR8OA,,,
+1987,Vaibla tabel 1987 (ühtlustatud),1BquZdFwoqwkwSqPo7MvGyD9ap1HAZzO4so6Bpezg_uk,1301307028,824885895,437369626
+1988,Vaibla tabel 1988 (ühtlustatud),1gVtZ7AzqcGK3_iFLIOndfgFVFuPcgruCyeuTwgeaxUk,1463374625,644188837,596491645
+1989,Vaibla tabel 1989 (ühtlustatud),1c19qtZ8bPA8W7w-kLelD6LmuSXtjRXIlNp10_fYk2TQ,96769144,1511513137,1203396630
+1990,Vaibla tabel 1990 (ühtlustatud),19keR4b7bIJGbBLENk6Ea3qMXmrtqs0lYubjccont4gI,1894802533,1828125263,167713032
+1991,Vaibla tabel 1991 (ühtlustatud),1ZxZtlgzZr2UNWkDTGGndgfVKi-Lv9_L0DzwnoZXAsdo,452702582,1830907383,1392064574
+1992,Vaibla tabel 1992 (ühtlustatud),1V6bYgK06QdWg67i4P6Qi77JwJSvu5fgBUtoTnXEsUC0,2068005241,2139821682,2138742372
+1993,Vaibla tabel 1993 (ühtlustatud),1U7BtzjgZrUxeRJkYFBOZUPG_e6PX0-sWvraWhKkYlXw,493093861,1341239824,463746813
+2001,Vaibla tabel 2001 (ühtlustatud),1r-0NRR6ihhLXQPu4JVyNbFqLJRU8MUZUhgbxBpgCTAM,1576906002,1356111429,1959514669
+2002,Vaibla tabel 2002 (ühtlustatud),1wil3z-xnDbqVSliGtpyhiQk6gdFCf7Gg35sXolI3iPw,1657218778,1894563842,1953317207
+2003,Vaibla tabel 2003 (ühtlustatud),1WutY0UtbdY6nzIAJj-Qkpkz61c_DReoc2kP_PxwUoFg,2139227027,590562967,245908386
+2004,Vaibla tabel 2004 (ühtlustatud),1QZi0qhyG7Fnzrclz6V61It5OHvaTGGv4EhgnKPM2Vms,1282780117,66540402,1015494790
+2005,Vaibla tabel 2005 (ühtlustatud),1FD6ua8ZGt9R3ffAnvZRN-aVcEwzcK1F6AXe3whG4tR0,1261190521,1987038982,1860172819
+2006,Vaibla tabel 2006 (ühtlustatud),1Sk8ySMlwxqBzfs95hjvbd83vhocuHJYwZqEpY1oT3E0,681537438,1480590406,1602596954
+2007,Vaibla tabel 2007 (ühtlustatud),1sxDS_B79gKVksN3RSUwvY5W9qEnE3dZORFIcK21q-So,1820108609,74210418,1691221366
+2008,Vaibla tabel 2008 (ühtlustatud),1bYpWuYyRxrhYWC02nnJ3NZPbn0fuP6VW9S9lvXpO_yI,1062772164,1991956148,384550415
