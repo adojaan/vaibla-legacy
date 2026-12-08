@@ -708,3 +708,33 @@ taaspüüke ei sisestatud, on lahtine (KASITSI H-3). Nagu Vaiblas: **üks rida i
 Kontrollitavad read: `data/out/haademeeste/haademeeste_kontrolli.csv` (4 rida, KASITSI H-4…H-6).
 
 | 2026-12-08 | Häädemeeste (SUPER KOHT=H) eraldi väljundiks; kuupäevaseeria ajastu kontrollitud V-osaga; asukoht Permi lõputööst | §23 |
+
+## 24. Rõngaseeriate järjestuse kontroll (2026-12-08)
+
+Tänapäevaste Tabel-lehtede „vahemikud“ skripti eeskujul: `scripts/23_ring_gaps.py` → `data/out/kontroll/rongaplokid.csv`
+ja `rongalyngad.csv`. Kõik 1987–2008 rõngastused pannakse kokku seeria kaupa (täht + numbrikohtade arv) ja sorditakse.
+Kui naabernumbrite vahe on ≤ 10 (`max_gap`), on need üks plokk (koos kasutatud rõngasjada). Ploki sees puuduvad numbrid
+loetakse lünkadeks: kirja panemata kadunud või katki rõngas, puuduv linnukirje või trükiviga numbris. Plokkide vahelisi auke ei
+loeta: rõngad olid isiklikud ja neid kasutati ka mujal.
+
+Tulemus (max_gap 10): 160 plokki, 60 272 rõngast, **186 puuduvat numbrit 39 ploki sees**. Neist 179 on ühe aasta ploki
+sees (1987 9, 1988 60, 1989 17, 1990 43, 1991 6, 1992 23, 1993 2, 2001 8, 2002 11) ja 7 kahe aasta piiril.
+Suured x-jadad on peaaegu täielikud (1370001–1375000: 4 983 kasutatud, 17 puudu; 1380001–1385000: 4 975 ja 25).
+Järelikult ei ole 1988 ja 1990 puuduvad linnud (Koond − väljund, §17, §21) üksikud augud jadades. Need on terved
+rõngasjadad (või -lehed), mida allikates pole. 1988-s on lünki kõige rohkem (H- ja väikesed jadad; Terje leht on ainus allikas).
+
+## 25. Väljavõte: pääsukesed 1987–2026 (Anita uurimistöö jaoks, 2026-12-08)
+
+`scripts/30_extract_species.py paasukesed_1987_2026 HIRRUS RIPRIP DELURB` → `data/out/valjavotted/` (gitist väljas:
+tänapäevastes ridades on rõngastajate nimed). Ainult rõngastused. Allikad: 1987–2008 selle repo väljundid; 2015–2026
+live-tabel „Kõik Vaibla rõngastused 2015-2026“ (IMPORTRANGE eri aastate Tabelitest), rclone'iga xlsx-iks eksporditud
+(valemite asemel väärtused) → samm 03 → `data/interim/modern/`. Ekspordis on kuupäev Exceli seerianumber ja kellaaeg
+päevamurd: teisendatud ISO kuupäevaks ja HH:MM-iks.
+* Kontroll Koondi vastu (liik × aasta, kõik 27 hooaega): **kõik klapivad**, v.a HIRRUS 1990 518 vs 524 (−6). Ka
+  2015–2026 live-ekspordi kõik aastad klapivad, seega importrange'i valemid olid ekspordis täielikult arvutatud.
+* Google Sheet „Vaibla pääsukesed 1987-2026 (rõngastused) – Anita“ (Drive, Vaibla kaust): lehed Kokkuvõte (COUNTIFS
+  aasta × liik × vanus, suhe 3/4), Rõngastused (59 284 rida), Info. Asukoha veerg jäeti välja, sest kõigil ridadel on
+  sama väärtus (Drive'i üleslaadimise 10 MB piir). Hübriidid (HIRDEL, HIRRIP, RIPDEL; 18) ei ole sees.
+* 1987: kõigi pääsukeste vanus „lv“ → 2. Noor/vana suhet 1987 kohta arvutada ei saa.
+
+| 2026-12-08 | Häädemeeste eraldi; rõngaseeriate lünkade kontroll; pääsukeste väljavõte 1987–2026 | §23–25 |

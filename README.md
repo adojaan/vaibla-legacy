@@ -37,6 +37,9 @@ python3 scripts/11_build_haademeeste.py                         # SUPER KOHT=H e
 python3 scripts/20_ocr_accuracy.py 1991                         # OCR täpsus vs DBF
 python3 scripts/21_check_repeats.py 1992                        # teise aasta korduste väljade võrdlus
 python3 scripts/22_ocr_gaps.py 1991                             # OCR-ist puuduvad rõngaplokid (skannimata lehed)
+python3 scripts/23_ring_gaps.py                                 # lüngad rõngasjadades kõigi aastate peale
+# väljavõte liikide kaupa (2015-2026 osa: rclone xlsx eksport -> samm 03 -> data/interim/modern)
+python3 scripts/30_extract_species.py paasukesed_1987_2026 HIRRUS RIPRIP DELURB
 ```
 
 Sammud 01–02 vajavad ainult Pythoni standardteeki; edasised sammud `pip install -r requirements.txt`.

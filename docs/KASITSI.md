@@ -115,3 +115,17 @@ Vaibla andmetega segamata (LOG §23). 1991, 1993 ja 1994: 7 591 lindu, 630 taasp
 | H-4 | **5916616** ACRSCI: taaspüük 21.08.1994 on enne rõngastust 23.08.1994. | paber 1994 | lahtine |
 | H-5 | Väikesed liigid lühikese (suure linnu) rõnganumbriga: **57329** ACRSCI (1991) ja **26119** ACRRIS (1993; ACRARU rõngad on 26116…). Kas liik või number on vale? | paber | lahtine |
 | H-6 | **5910384** ACROLA (tarna-roolind), 1993, vanus tühi. Haruldane liik, kontrollida. | paber 1993 | lahtine |
+
+## Rõngaseeriate lüngad (LOG §24)
+
+| # | Küsimus | Kus vaadata | Staatus |
+|---|---|---|---|
+| R-1 | 186 puuduvat numbrit 39 rõngasjada sees (`data/out/kontroll/rongalyngad.csv`; igal real on eelmine ja järgmine kasutatud rõngas koos kuupäeva ja liigiga). Kas need on kadunud või katkised rõngad, puuduvad linnud või numbrivead? Enim on 1988 (60) ja 1990 (43). | päevikud, Matsalu seeria-aruanded | lahtine |
+
+## Kust veel puuduvaid vanu andmeid küsida (Kristjan 2026-12-08)
+
+| # | Allikas | Mida küsida | Staatus |
+|---|---|---|---|
+| A-1 | **Matsalu rõngastuskeskus** | Nende aastate paberaruanded. Matsalus peaks kapitäite kaupa olema aruandeid nii isikute kui ka rõngaseeriate kaupa. Need sobivad lünkade (R-1) ja puuduvate jadade (1988, 1990) kontrolliks. | küsimata |
+| A-2 | **Heino Veromann** (Matsalu kaudu) | Tema rõngastused Vaibla lähedal metsamaja juures, mis läksid Vaibla arvele. | küsimata |
+| A-3 | **Margus ja Indrek Ots** | Vanad kevadiste poegade aruanded, märkmikud ja andmed. | küsimata |
