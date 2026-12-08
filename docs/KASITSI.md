@@ -102,3 +102,16 @@ Allikaks on iga aasta „kõik koos“ / rõngastusaruande tabel (Drive `2000d`)
 | 00-5 | 2007 soo veerus on märkused („DELURB x HIRRUS“ 2×, „ühel jalal jookse ja varbad puudu“). Need on viidud veergu Märkused. Hübriidid on Koondis HIRDEL. | — | info |
 | 00-6 | Vanad koodid: CARFLA → ACAFLA (urvalind, 2001: 25 = 25), HIRRUSXDELURB ja DELXHIR → HIRDEL, PORANA → PORPOR (2005, trükiviga). 2001 märkus „1 kahest ilmselt HIPICT“ (2 lindu) on viidud Märkustesse, liiki ei muudetud. | — | info |
 | 00-7 | 2004 XB 06571: taaspüük 24.08.2004 on varasem kui rõngastus. | tabel 2004 | lahtine |
+
+## Häädemeeste (Pulgoja linnujaam, SUPER.DBF KOHT=H) — eraldi väljund
+
+Vaibla andmetega segamata (LOG §23). 1991, 1993 ja 1994: 7 591 lindu, 630 taaspüüki (ainult 1994).
+
+| # | Küsimus | Kus vaadata | Staatus |
+|---|---|---|---|
+| H-1 | **Kas Pulgoja jaama andmed on juba Rõngastuskeskuse andmebaasis** (jaama enda andmestik 1990–2011, Leivitsad)? Kui jah, ei tohi neid uuesti importida (topelt). Väljund on mõeldud võrdluseks või puuduva täiendamiseks. Rõngastaja on teadmata. | M. Leivits / Rõngastuskeskus | lahtine |
+| H-2 | Seeriatähed: Permi lõputöö järgi kasutati 1990–2005 väikestel roolindudel seeriat XB ja rästas-roolinnul P. DBF-is tähti pole, tähed jäid tühjaks. Kas lisada? | — | lahtine |
+| H-3 | 1991 ja 1993 taaspüüke DBF-is pole (1994-l on 630). Kas neid ei sisestatud? | päevikud | lahtine |
+| H-4 | **5916616** ACRSCI: taaspüük 21.08.1994 on enne rõngastust 23.08.1994. | paber 1994 | lahtine |
+| H-5 | Väikesed liigid lühikese (suure linnu) rõnganumbriga: **57329** ACRSCI (1991) ja **26119** ACRRIS (1993; ACRARU rõngad on 26116…). Kas liik või number on vale? | paber | lahtine |
+| H-6 | **5910384** ACROLA (tarna-roolind), 1993, vanus tühi. Haruldane liik, kontrollida. | paber 1993 | lahtine |

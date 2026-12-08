@@ -667,3 +667,44 @@ tuli päevikutest ja aruandeliinis on lünki). Taaspüügid on ainult hooaja see
   (1988 P / 2007 VA) on eri seeriad.
 
 | 2026-12-08 | 2001–2008 töödeldud (8 tabelit, = Koond); Koond 2001–2008 ref; üldine tabelilaadija ja taaspüügiveeru parser | §22 |
+
+## 23. Häädemeeste (Pulgoja linnujaam) eraldi (2026-12-08)
+
+Otsus §11.2: SUPER.DBF-i KOHT=H kirjed korrastatakse samade reeglitega, kuid **eraldi väljundiks**
+`data/out/haademeeste/<aasta>/haademeeste_<aasta>_{rongastused,korduspyygid,kokkuvote}.csv`,
+skript `scripts/11_build_haademeeste.py`. Vaibla väljunditega neid ei segata.
+
+### 23.1 Koht
+Perm, T. lõputöö (TÜ, juh. M. Leivits; Drive) „Roolindude (*Acrocephalus* sp) püügiefektiivsust mõjutavad
+tegurid Häädemeeste Pulgoja linnujaamas sügisrände perioodil“: Pulgoja linnujaam **58°06'N, 24°28'E**
+(→ 58.10000, 24.46667), osa üleeuroopalisest „Acrocephalus“-projektist, töötas 1990–2011 (Leivitsad, Vilbaste jt).
+Sama töö järgi kasutati seal 1990–2005 väikestel roolindudel seeriat **XB** ja rästas-roolinnul **P**. DBF-is tähti
+ei ole, seega jääb „Rõngakood:tähed“ tühjaks (KASITSI H-2).
+
+### 23.2 Andmed ja väljade tähendus
+* 7 591 kirjet, ainult *Acrocephalus*-projekti liigid: ACRSCH 4 327, ACRSCI 2 191, ACRRIS 833, ACRARU 210, ACRDUM 29,
+  ACROLA 1. Aastad 1991 (2 710; 26.07–03.09), 1993 (2 025; 22.07–31.08), 1994 (2 856; 25.07–29.08). 1992 puudub.
+* **KUUP ja TP1–TP6 on päevaseerianumbrid ajastuga 1899-12-30** (Excel/Lotus). Kontroll SUPER-i Vaibla-osaga (KOHT=V):
+  7 460 / 7 460 kuupäeva = X90/X91 kuupäev. AKUP = päev aasta algusest, lugedes nullist (kõigil 7 591 real KUUP−1.1);
+  AASTA = aasta kaks viimast numbrit (klapib kõigil).
+* KAALYM (ümardatud mass), KATASA, TBTASA, KOEF, POORD, PENT (pentaad) on 1990ndate analüüsi tuletatud väljad → väljundisse
+  ei lähe. SUGU-välja pole → sugu U. KELL = täistund → „HH:00“ (ajastandard vt §16).
+* Tühi/puuduv: TIIB 0, KAAL 0, RASV 9 → tühi (§11.3). Vanus: J→3, A→4, tühi→2 (15 lindu).
+* Rõngad on unikaalsed (0 kordust) ega kattu ühegi Vaibla rõngaga (SUPER V-osa ja kõik väljundid 1987–2008).
+
+### 23.3 Taaspüügid
+TP-d on ainult 1994 (537 linnul 647 TP-väärtust, 27.07–29.08). 1991 ja 1993 TP-väljad on tühjad: kas neil aastatel
+taaspüüke ei sisestatud, on lahtine (KASITSI H-3). Nagu Vaiblas: **üks rida iga erineva (rõngas, kuupäev) kohta**.
+16 linnul on sama kuupäev mitmel TP-väljal (15× kaks, 1× kolm korda, kokku 17 liigset väärtust); need on üheks reaks märkusega „sama kuupäev N korda“ → **630 rida**.
+11 taaspüüki on rõngastamise päeval (märkusega); 1 on enne rõngastust (5916616, KASITSI H-4).
+
+| Aasta | Linde | Taaspüüke |
+|---|---|---|
+| 1991 | 2 710 | 0 |
+| 1993 | 2 025 | 0 |
+| 1994 | 2 856 | 630 |
+| **Kokku** | **7 591** | **630** |
+
+Kontrollitavad read: `data/out/haademeeste/haademeeste_kontrolli.csv` (4 rida, KASITSI H-4…H-6).
+
+| 2026-12-08 | Häädemeeste (SUPER KOHT=H) eraldi väljundiks; kuupäevaseeria ajastu kontrollitud V-osaga; asukoht Permi lõputööst | §23 |

@@ -32,6 +32,7 @@ python3 scripts/03_xlsx_to_csv.py raw/ocr/Vaibla1991_1.xlsx data/interim/ocr
 # 2001-2008: raw/xls2000/*.xls (Drive 2000d, gitist väljas) -> Excelis xlsx-iks -> data/interim/xlsx2000
 for f in data/interim/xlsx2000/*.xlsx; do python3 scripts/03_xlsx_to_csv.py "$f" data/interim/xls2000_csv; done
 python3 scripts/10_build_year.py 1991                          # ühendamine -> data/out/1991
+python3 scripts/11_build_haademeeste.py                         # SUPER KOHT=H eraldi -> data/out/haademeeste
 # aastad järjest 1987 ... 1993: taaspüükide rõngastust otsitakse varasemate aastate väljundist
 python3 scripts/20_ocr_accuracy.py 1991                         # OCR täpsus vs DBF
 python3 scripts/21_check_repeats.py 1992                        # teise aasta korduste väljade võrdlus
